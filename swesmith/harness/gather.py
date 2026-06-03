@@ -536,6 +536,38 @@ def process_instance(
                 print(f"[{subfolder}] {cmd}")
             subprocess.run(cmd, cwd=repo_path, **subprocess_args)
 
+        # Apply regression / discriminating tests (PR-mirror style)
+        path_test_patch = os.path.join(
+            validation_logs_path, subfolder, "test_patch.diff"
+        )
+        if os.path.exists(path_test_patch):
+            test_applied = False
+            abs_test_patch = shlex.quote(os.path.abspath(path_test_patch))
+            for git_apply in GIT_APPLY_CMDS:
+                output = subprocess.run(
+                    f"{git_apply} {abs_test_patch}",
+                    cwd=repo_path,
+                    capture_output=True,
+                    shell=True,
+                )
+                if output.returncode == 0:
+                    test_applied = True
+                    break
+                subprocess.run("git reset --hard", cwd=repo_path, **subprocess_args)
+
+            if test_applied:
+                for cmd in [
+                    "git add .",
+                    "git commit --no-gpg-sign -m 'Test Patch'",
+                ]:
+                    if debug_subprocess:
+                        print(f"[{subfolder}] {cmd}")
+                    subprocess.run(cmd, cwd=repo_path, **subprocess_args)
+                if verbose:
+                    print(f"[{subfolder}] Test patch committed")
+            elif verbose:
+                print(f"[{subfolder}] Failed to apply test_patch.diff")
+
         # F2P patch
         f2p_test_files, _ = rp.get_test_files(task_instance)
         if f2p_test_files:

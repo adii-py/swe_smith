@@ -19,18 +19,38 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import base64
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
+import urllib.error
+import urllib.request
 from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=True)
+_llm_url = os.getenv("LITE_LLM_URL", "").rstrip("/")
+_llm_key = os.getenv("LITE_LLM_API_KEY", "")
+if _llm_url:
+    os.environ["OPENAI_API_BASE"] = _llm_url
+    os.environ["LITELLM_BASE_URL"] = _llm_url
+if _llm_key:
+    os.environ["OPENAI_API_KEY"] = _llm_key
+    os.environ["LITELLM_API_KEY"] = _llm_key
+DEFAULT_LLM_MODEL = os.getenv("LITE_LLM_MODEL", "private-large")
 
 from swebench.harness.constants import FAIL_TO_PASS, LOG_REPORT, PASS_TO_PASS
 from swesmith.bug_gen.patch_inverter import validate_patch_applies
+from swesmith.harness.test_names import filter_test_names, normalize_pilot_test_name
 from swesmith.constants import LOG_DIR_RUN_VALIDATION
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO_PROFILE = "juspay__hyperswitch.fece9bc3"
+GITHUB_REPO = "juspay/hyperswitch"
 BASE_COMMIT = "fece9bc38b9890a1a40912ce2a95037842362e27"
 REPO_PATH = ROOT / "juspay__hyperswitch.fece9bc3"
 PR_MIRROR_DIR = ROOT / "logs/bug_gen" / REPO_PROFILE / "pr_mirror"
@@ -85,6 +105,80 @@ def crate_from_path(file_path: str) -> str | None:
     return m.group(1) if m else None
 
 
+def fetch_source_file(
+    file_path: str,
+    commit: str = BASE_COMMIT,
+) -> str | None:
+    """Load Rust source at commit: local clone → git show → GitHub raw → GitHub API."""
+    local = REPO_PATH / file_path
+    if local.exists():
+        return local.read_text()
+
+    if REPO_PATH.is_dir() and (REPO_PATH / ".git").exists():
+        try:
+            r = subprocess.run(
+                ["git", "show", f"{commit}:{file_path}"],
+                cwd=REPO_PATH,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            if r.returncode == 0 and r.stdout:
+                return r.stdout
+        except (subprocess.TimeoutExpired, OSError):
+            pass
+
+    raw_url = (
+        f"https://raw.githubusercontent.com/{GITHUB_REPO}/{commit}/{file_path}"
+    )
+    try:
+        req = urllib.request.Request(
+            raw_url,
+            headers={"User-Agent": "swesmith-regenerate-tests"},
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            return resp.read().decode("utf-8", errors="replace")
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        print(f"  fetch raw failed {file_path}: {e}")
+
+    token = os.getenv("GITHUB_TOKEN", "")
+    if token:
+        api_url = (
+            f"https://api.github.com/repos/{GITHUB_REPO}/contents/{file_path}"
+            f"?ref={commit}"
+        )
+        try:
+            req = urllib.request.Request(
+                api_url,
+                headers={
+                    "User-Agent": "swesmith-regenerate-tests",
+                    "Authorization": f"Bearer {token}",
+                    "Accept": "application/vnd.github+json",
+                },
+            )
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                data = json.loads(resp.read().decode())
+            return base64.b64decode(data["content"]).decode("utf-8", errors="replace")
+        except (urllib.error.URLError, TimeoutError, OSError, KeyError) as e:
+            print(f"  fetch api failed {file_path}: {e}")
+
+    return None
+
+
+def _chunk_around_patch(file_content: str, patch: str, window: int = 200) -> str:
+    """Return a slice of the file centered on the first hunk in the patch."""
+    center = 1
+    for line in patch.splitlines():
+        m = re.match(r"^@@ -\d+,?\d* \+(\d+),?\d* @@", line)
+        if m:
+            center = int(m.group(1))
+            break
+    lines = file_content.splitlines()
+    start = max(0, center - window)
+    end = min(len(lines), center + window)
+    return "\n".join(lines[start:end])
+
+
 def test_cmd_for_crate(crate: str) -> str:
     return CRATE_TEST_CMD.get(
         crate,
@@ -92,20 +186,27 @@ def test_cmd_for_crate(crate: str) -> str:
     )
 
 
+def _normalize_pilot_test_name(name: str) -> str:
+    """Cargo `cargo test -p common_utils` logs omit the package root in test names."""
+    return normalize_pilot_test_name(name)
+
+
+def _normalize_pilot_test_names(names: list[str]) -> list[str]:
+    return filter_test_names(names, for_f2p=True)
+
+
 def _normalize_export_test_names(names: list[str], crate: str) -> list[str]:
-    """Prefix cargo test names when the log omits the package root."""
-    out: list[str] = []
+    """Map validation log names to cargo test names; drop nocapture/debug noise."""
+    expanded: list[str] = []
     for name in names:
-        name = name.strip()
+        name = normalize_pilot_test_name(name.strip())
         if not name:
             continue
-        if name.startswith(f"{crate}::"):
-            out.append(name)
-        elif "::" in name:
-            out.append(name)
+        if "::" in name:
+            expanded.append(name)
         else:
-            out.append(f"{crate}::{name}")
-    return out
+            expanded.append(f"{crate}::{name}")
+    return filter_test_names(expanded)
 
 
 def strip_eof_hunk(patch: str) -> str:
@@ -115,50 +216,53 @@ def strip_eof_hunk(patch: str) -> str:
     return patch
 
 
-def _extract_diff_snippets(patch: str, prefix: str, max_snippets: int = 2) -> list[str]:
-    """Extract multiline or single-line hunks for `-` (fix) or `+` (bug) lines."""
-    snippets: list[str] = []
-    singles: list[str] = []
+def _normalize_ws(s: str) -> str:
+    """Collapse whitespace for substring checks (matches test normalize())."""
+    return " ".join(s.split())
+
+
+def _extract_hunk_line_groups(patch: str, prefix: str) -> list[list[str]]:
+    """Group removed/added lines by @@ hunk (never merge across hunks)."""
+    groups: list[list[str]] = []
     current: list[str] = []
-    other = "+" if prefix == "-" else "-"
     for line in patch.splitlines():
         if line.startswith("---") or line.startswith("+++"):
             continue
         if line.startswith("@@"):
-            if len(current) >= 2:
-                snippets.append("\n".join(current))
-            elif len(current) == 1:
-                singles.append(current[0])
-            current = []
+            if current:
+                groups.append(current)
+                current = []
             continue
         if line.startswith(prefix) and not line.startswith(prefix * 3):
             text = line[1:].rstrip()
-            if text and not text.startswith("//") and len(text) > 8:
+            if text and not text.lstrip().startswith("//") and len(text.strip()) > 4:
                 current.append(text)
-        elif line.startswith(other) and current:
-            if len(current) >= 2:
-                snippets.append("\n".join(current))
-            elif len(current) == 1:
-                singles.append(current[0])
-            current = []
-    if len(current) >= 2:
-        snippets.append("\n".join(current))
-    elif len(current) == 1:
-        singles.append(current[0])
+    if current:
+        groups.append(current)
+    return groups
 
-    snippets = sorted(set(snippets), key=len, reverse=True)
-    singles = sorted(set(singles), key=len, reverse=True)
+
+def _groups_to_snippet_candidates(groups: list[list[str]]) -> list[str]:
+    """Turn per-hunk line groups into snippet strings."""
+    candidates: list[str] = []
+    for lines in groups:
+        if len(lines) >= 2:
+            candidates.append("\n".join(lines)[:600])
+        elif len(lines) == 1 and len(lines[0]) >= 18:
+            candidates.append(lines[0])
+    seen: set[str] = set()
     out: list[str] = []
-    for snip in snippets:
-        if len(snip) > 400:
-            snip = snip[:400]
-        out.append(snip)
-    for s in singles:
-        if len(s) >= 20 and s not in "\n".join(out):
+    for s in sorted(candidates, key=len, reverse=True):
+        key = _normalize_ws(s)
+        if key not in seen:
+            seen.add(key)
             out.append(s)
-        if len(out) >= max_snippets:
-            return out[:max_snippets]
-    return out[:max_snippets]
+    return out
+
+
+def _extract_diff_snippets(patch: str, prefix: str, max_snippets: int = 2) -> list[str]:
+    """Extract snippet candidates from diff (per-hunk)."""
+    return _groups_to_snippet_candidates(_extract_hunk_line_groups(patch, prefix))[:max_snippets]
 
 
 def _extract_removed_snippets(patch: str, max_snippets: int = 2) -> list[str]:
@@ -167,6 +271,151 @@ def _extract_removed_snippets(patch: str, max_snippets: int = 2) -> list[str]:
 
 def _extract_added_snippets(patch: str, max_snippets: int = 1) -> list[str]:
     return _extract_diff_snippets(patch, "+", max_snippets)
+
+
+def _source_after_bug_patch(clean: str, patch: str, file_path: str) -> str | None:
+    """Apply the bug patch to a single-file copy of clean source; None if patch fails."""
+    with tempfile.TemporaryDirectory() as td:
+        target = Path(td) / file_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(clean)
+        result = subprocess.run(
+            ["patch", "-p1", "-f"],
+            input=patch,
+            cwd=td,
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            return None
+        return target.read_text()
+
+
+def _select_relaxed_fix_lines(patch: str, file_path: str, max_n: int = 6) -> list[str]:
+    """Fallback: `-` lines that appear in clean GitHub source (no buggy simulation)."""
+    source = fetch_source_file(file_path)
+    if not source:
+        return []
+    src_n = _normalize_ws(source)
+    valid: list[str] = []
+    for group in _extract_hunk_line_groups(patch, "-"):
+        for line in group:
+            line = line.strip()
+            if len(line) < 18 or line.startswith("//"):
+                continue
+            if _normalize_ws(line) not in src_n:
+                continue
+            if not _is_unique_snippet(line, patch):
+                continue
+            valid.append(line)
+    valid.sort(key=len, reverse=True)
+    chosen: list[str] = []
+    for line in valid:
+        if len(chosen) >= max_n:
+            break
+        if any(_normalize_ws(line) in _normalize_ws(c) for c in chosen):
+            continue
+        chosen.append(line)
+    return chosen
+
+
+def _select_validated_fix_snippets(
+    patch: str, file_path: str, max_n: int = 2
+) -> list[str]:
+    """Removed (-) lines present on clean source and absent after the bug patch is applied."""
+    source = fetch_source_file(file_path)
+    if not source:
+        return []
+    src_n = _normalize_ws(source)
+    buggy = _source_after_bug_patch(source, patch, file_path)
+    buggy_n = _normalize_ws(buggy) if buggy is not None else None
+    valid: list[str] = []
+    for snip in _groups_to_snippet_candidates(_extract_hunk_line_groups(patch, "-")):
+        if not _is_unique_snippet(snip, patch):
+            continue
+        sn = _normalize_ws(snip)
+        if sn not in src_n:
+            continue
+        if buggy_n is not None and sn in buggy_n:
+            continue
+        valid.append(snip)
+    valid.sort(key=len, reverse=True)
+    chosen: list[str] = []
+    for snip in valid:
+        if len(chosen) >= max_n:
+            break
+        sn = _normalize_ws(snip)
+        if any(sn in _normalize_ws(c) for c in chosen):
+            continue
+        chosen.append(snip)
+    return chosen
+
+
+def _select_bug_lines_from_patch(patch: str, file_path: str, max_n: int = 6) -> list[str]:
+    """Fallback: `+` lines not present in clean GitHub source (no local patch apply)."""
+    source = fetch_source_file(file_path)
+    if not source:
+        return []
+    src_n = _normalize_ws(source)
+    valid: list[str] = []
+    for group in _extract_hunk_line_groups(patch, "+"):
+        for line in group:
+            line = line.strip()
+            if len(line) < 10 or line.startswith("//"):
+                continue
+            if _normalize_ws(line) in src_n:
+                continue
+            valid.append(line)
+    valid.sort(key=len, reverse=True)
+    chosen: list[str] = []
+    for line in valid:
+        if len(chosen) >= max_n:
+            break
+        if any(_normalize_ws(line) in _normalize_ws(c) for c in chosen):
+            continue
+        chosen.append(line)
+    return chosen
+
+
+def _select_validated_bug_snippets(
+    patch: str, file_path: str, max_n: int = 2
+) -> list[str]:
+    """Added (+) lines that are absent on the clean source (bug-only code)."""
+    source = fetch_source_file(file_path)
+    if not source:
+        return _select_bug_lines_from_patch(patch, file_path, max_n)
+    src_n = _normalize_ws(source)
+    valid: list[str] = []
+    for snip in _groups_to_snippet_candidates(_extract_hunk_line_groups(patch, "+")):
+        if not _is_unique_snippet(snip, patch):
+            continue
+        if _normalize_ws(snip) in src_n:
+            continue
+        valid.append(snip)
+    valid.sort(key=len, reverse=True)
+    chosen: list[str] = []
+    for snip in valid:
+        if len(chosen) >= max_n:
+            break
+        sn = _normalize_ws(snip)
+        if any(sn in _normalize_ws(c) for c in chosen):
+            continue
+        chosen.append(snip)
+    return chosen
+
+
+def _is_unique_snippet(snippet: str, patch: str) -> bool:
+    """Return True if snippet is specific enough to be a reliable test anchor.
+
+    Rejects snippets that are so common they would match unrelated code.
+    """
+    stripped = snippet.strip()
+    if len(stripped) < 15:
+        return False
+    # Reject generic single identifiers or very short tokens
+    if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", stripped):
+        return False
+    return True
 
 
 def _primary_crate_path(patch: str) -> str | None:
@@ -194,69 +443,317 @@ def _path_from_common_utils(crate_rel: str) -> str:
     return f"/../{rel}"
 
 
+# Patterns for atomic anchors (alternative fixes may satisfy a subset)
+_RUST_ANCHOR_RES: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\bpub\s+(?:struct|enum|trait)\s+([A-Za-z_]\w*)"), "type_def"),
+    (re.compile(r"\b([A-Za-z_]\w*)::([A-Za-z_]\w*)\s*[\({]"), "path_ctor"),
+    (re.compile(r"\b([A-Za-z_]\w*)::([A-Za-z_]\w*)\s*,"), "path_variant"),
+    (re.compile(r"\bconst\s+([A-Z][A-Z0-9_]+)\s*:"), "const_def"),
+    (re.compile(r"\bfn\s+([A-Za-z_]\w*)\s*\("), "fn_def"),
+    (re.compile(r'"([A-Za-z][A-Za-z0-9_-]{6,})"'), "str_lit"),
+    (re.compile(r'serde\s*\(\s*rename(?:_all)?\s*=\s*"([^"]+)"'), "serde_rename"),
+]
+
+
+def _extract_atomic_anchors_from_lines(lines: list[str]) -> list[str]:
+    """Pull high-signal single-line / token anchors from diff lines."""
+    anchors: list[str] = []
+    seen: set[str] = set()
+    for raw in lines:
+        line = raw.strip()
+        if len(line) < 12 or line.startswith("//"):
+            continue
+        for pat, _kind in _RUST_ANCHOR_RES:
+            for m in pat.finditer(line):
+                if m.lastindex and m.lastindex >= 2:
+                    token = f"{m.group(1)}::{m.group(2)}"
+                elif m.lastindex:
+                    token = m.group(m.lastindex)
+                else:
+                    token = m.group(0)
+                if len(token) < 10:
+                    continue
+                key = _normalize_ws(token)
+                if key in seen:
+                    continue
+                seen.add(key)
+                anchors.append(token if len(token) >= 18 else line[:120])
+        if len(line) >= 28 and _is_unique_snippet(line, ""):
+            key = _normalize_ws(line)
+            if key not in seen:
+                seen.add(key)
+                anchors.append(line[:200])
+    return anchors
+
+
+def _select_validated_atomic_anchors(
+    patch: str, file_path: str, prefix: str, max_n: int = 8
+) -> list[str]:
+    """Single-line/token anchors present on clean source, absent after bug patch (prefix `-`)."""
+    source = fetch_source_file(file_path)
+    if not source:
+        return []
+    src_n = _normalize_ws(source)
+    buggy = _source_after_bug_patch(source, patch, file_path)
+    buggy_n = _normalize_ws(buggy) if buggy is not None else None
+
+    lines: list[str] = []
+    for group in _extract_hunk_line_groups(patch, prefix):
+        lines.extend(group)
+
+    valid: list[str] = []
+    for anchor in _extract_atomic_anchors_from_lines(lines):
+        if not _is_unique_snippet(anchor, patch):
+            continue
+        an = _normalize_ws(anchor)
+        if prefix == "-":
+            if an not in src_n:
+                continue
+            if buggy_n is not None and an in buggy_n:
+                continue
+        else:  # bug-only (+)
+            if an in src_n:
+                continue
+        valid.append(anchor)
+    valid.sort(key=len, reverse=True)
+    chosen: list[str] = []
+    for anchor in valid:
+        if len(chosen) >= max_n:
+            break
+        an = _normalize_ws(anchor)
+        if any(an in _normalize_ws(c) for c in chosen):
+            continue
+        chosen.append(anchor)
+    return chosen
+
+
+def _append_present_test(
+    tests_rs: list[str],
+    test_names: list[str],
+    mod_name: str,
+    name: str,
+    anchor: str,
+    comment: str,
+) -> None:
+    raw = _rust_raw_string(anchor)
+    test_names.append(f"{mod_name}::tests::{name}")
+    tests_rs.append(
+        f"    #[test]\n"
+        f"    fn {name}() {{\n"
+        f"        // {comment}\n"
+        f"        let src = read_source();\n"
+        f"        let needle = normalize({raw});\n"
+        f"        assert!(\n"
+        f"            normalize(&src).contains(&needle),\n"
+        f'            "Expected fix marker: {{}}", needle\n'
+        f"        );\n"
+        f"    }}"
+    )
+
+
+def _append_absent_test(
+    tests_rs: list[str],
+    test_names: list[str],
+    mod_name: str,
+    name: str,
+    anchor: str,
+    comment: str,
+) -> None:
+    raw = _rust_raw_string(anchor)
+    test_names.append(f"{mod_name}::tests::{name}")
+    tests_rs.append(
+        f"    #[test]\n"
+        f"    fn {name}() {{\n"
+        f"        // {comment}\n"
+        f"        let src = read_source();\n"
+        f"        let needle = normalize({raw});\n"
+        f"        assert!(\n"
+        f"            !normalize(&src).contains(&needle),\n"
+        f'            "Bug marker must not remain: {{}}", needle\n'
+        f"        );\n"
+        f"    }}"
+    )
+
+
+def _append_cluster_present_test(
+    tests_rs: list[str],
+    test_names: list[str],
+    mod_name: str,
+    name: str,
+    anchors: list[str],
+    min_required: int,
+) -> None:
+    """k-of-n: pass if enough independent fix markers exist (tolerates alternate fixes)."""
+    needles_rust = ",\n            ".join(
+        f"normalize({_rust_raw_string(a)})" for a in anchors
+    )
+    test_names.append(f"{mod_name}::tests::{name}")
+    tests_rs.append(
+        f"    #[test]\n"
+        f"    fn {name}() {{\n"
+        f"        // Cluster: at least {min_required} of {len(anchors)} independent fix markers\n"
+        f"        let src = normalize(&read_source());\n"
+        f"        let needles = [\n            {needles_rust},\n"
+        f"        ];\n"
+        f"        let found = needles.iter().filter(|n| src.contains(*n)).count();\n"
+        f"        assert!(\n"
+        f"            found >= {min_required},\n"
+        f'            "Expected >={{}} fix markers, found {{}} of {{}}",\n'
+        f"            {min_required}, found, needles.len()\n"
+        f"        );\n"
+        f"    }}"
+    )
+
+
 def _make_test_patch(
-    pull: str, crate_rel: str, fix_snippets: list[str], bug_snippets: list[str]
-) -> tuple[str, list[str]]:
+    pull: str,
+    crate_rel: str,
+    fix_snippets: list[str],
+    bug_snippets: list[str],
+    generation_label: str = "source_validated_v5",
+    fix_anchors: list[str] | None = None,
+    bug_anchors: list[str] | None = None,
+) -> tuple[str, list[str], str]:
+    """Build source-grep tests with multi-anchor + k-of-n cluster coverage (v5).
+
+    Snippets/anchors validated against clean source. Cluster tests allow different
+    fix styles as long as enough independent markers are restored.
+    Returns (test_patch_diff, test_names, generation_label).
+    """
     mod_name = f"pilot_pr_{pull}_tests"
     rel_from_common = _path_from_common_utils(crate_rel)
     tests_rs: list[str] = []
     test_names: list[str] = []
+    max_f2p = 8
 
-    for i, snip in enumerate(fix_snippets[:2]):
-        raw = _rust_raw_string(snip)
-        name = f"test_fix_present_{i}"
-        test_names.append(f"common_utils::{mod_name}::tests::{name}")
-        tests_rs.append(
-            f'    #[test]\n'
-            f'    fn {name}() {{\n'
-            f'        let src = read_source();\n'
-            f'        let needle = normalize({raw});\n'
-            f'        assert!(\n'
-            f'            normalize(&src).contains(&needle),\n'
-            f'            "Expected fix code present in source"\n'
-            f'        );\n'
-            f'    }}'
+    fix_anchors = fix_anchors or []
+    used_norm: set[str] = set()
+
+    def _already_used(anchor: str) -> bool:
+        return _normalize_ws(anchor) in used_norm
+
+    def _mark_used(anchor: str) -> None:
+        used_norm.add(_normalize_ws(anchor))
+
+    # --- per-hunk snippet tests (strongest localized signal) ---
+    for i, snip in enumerate(fix_snippets[:3]):
+        if len(test_names) >= max_f2p:
+            break
+        if not _is_unique_snippet(snip, "") or _already_used(snip):
+            continue
+        _append_present_test(
+            tests_rs,
+            test_names,
+            mod_name,
+            f"test_fix_snippet_{i}",
+            snip,
+            f"Hunk fix snippet {i} must be present after revert",
         )
+        _mark_used(snip)
 
-    for i, snip in enumerate(bug_snippets[: max(0, 2 - len(fix_snippets[:2]))]):
-        raw = _rust_raw_string(snip)
-        name = f"test_bug_absent_{i}"
-        test_names.append(f"common_utils::{mod_name}::tests::{name}")
-        tests_rs.append(
-            f'    #[test]\n'
-            f'    fn {name}() {{\n'
-            f'        let src = read_source();\n'
-            f'        let needle = normalize({raw});\n'
-            f'        assert!(\n'
-            f'            !normalize(&src).contains(&needle),\n'
-            f'            "Bug-only code must not appear on clean tree"\n'
-            f'        );\n'
-            f'    }}'
+    # --- atomic anchor tests (edge tokens: types, variants, fns, consts) ---
+    for i, anchor in enumerate(fix_anchors[:5]):
+        if len(test_names) >= max_f2p:
+            break
+        if not _is_unique_snippet(anchor, "") or _already_used(anchor):
+            continue
+        _append_present_test(
+            tests_rs,
+            test_names,
+            mod_name,
+            f"test_fix_anchor_{i}",
+            anchor,
+            f"Fix anchor {i} (type/variant/fn/const)",
         )
+        _mark_used(anchor)
 
-    if len(test_names) < 2 and fix_snippets:
-        snip = fix_snippets[0]
-        line = next((ln.strip() for ln in snip.splitlines() if len(ln.strip()) >= 24), snip[:80])
-        if line and f"test_fix_present_0" in "".join(test_names):
-            raw = _rust_raw_string(line)
-            name = "test_fix_anchor_line"
-            test_names.append(f"common_utils::{mod_name}::tests::{name}")
-            tests_rs.append(
-                f'    #[test]\n'
-                f'    fn {name}() {{\n'
-                f'        let src = read_source();\n'
-                f'        let needle = normalize({raw});\n'
-                f'        assert!(normalize(&src).contains(&needle));\n'
-                f'    }}'
+    # --- k-of-n cluster (covers alternate implementations) ---
+    cluster = [a for a in fix_anchors if _is_unique_snippet(a, "")][:6]
+    if len(cluster) >= 3 and len(test_names) < max_f2p and fix_snippets:
+        min_req = max(2, (len(cluster) * 2 + 2) // 3)  # ~67% of markers
+        if min_req < len(cluster):
+            _append_cluster_present_test(
+                tests_rs,
+                test_names,
+                mod_name,
+                "test_fix_cluster_restored",
+                cluster,
+                min_req,
             )
-    if not tests_rs:
-        tests_rs.append(
-            '    #[test]\n'
-            '    fn test_source_file_readable() {\n'
-            '        assert!(!read_source().is_empty());\n'
-            '    }'
+
+    # --- bug-absent: snippets then atomic anchors ---
+    for i, snip in enumerate(bug_snippets[:2]):
+        if len(test_names) >= max_f2p:
+            break
+        if not _is_unique_snippet(snip, ""):
+            continue
+        _append_absent_test(
+            tests_rs,
+            test_names,
+            mod_name,
+            f"test_bug_snippet_{i}",
+            snip,
+            "Bug-only hunk must not remain",
         )
-        test_names.append(f"common_utils::{mod_name}::tests::test_source_file_readable")
+
+    bug_anchors = bug_anchors or []
+    for i, anchor in enumerate(bug_anchors[:3]):
+        if len(test_names) >= max_f2p:
+            break
+        if not _is_unique_snippet(anchor, ""):
+            continue
+        _append_absent_test(
+            tests_rs,
+            test_names,
+            mod_name,
+            f"test_bug_anchor_{i}",
+            anchor,
+            "Bug-only anchor must not remain",
+        )
+
+    # --- pad to MIN_F2P_TARGET (2–3 tests per instance) ---
+    min_f2p_target = 3
+    if len(test_names) < min_f2p_target:
+        extra_pool: list[str] = []
+        for snip in fix_snippets + fix_anchors:
+            for line in snip.splitlines():
+                line = line.strip()
+                if len(line) >= 20 and not line.startswith("//"):
+                    extra_pool.append(line)
+        for line in sorted(extra_pool, key=len, reverse=True):
+            if len(test_names) >= min_f2p_target:
+                break
+            if _already_used(line) or not _is_unique_snippet(line, ""):
+                continue
+            idx = len(test_names)
+            _append_present_test(
+                tests_rs,
+                test_names,
+                mod_name,
+                f"test_fix_line_{idx}",
+                line,
+                "Additional validated fix line",
+            )
+            _mark_used(line)
+
+    if len(test_names) < 2 and bug_snippets + (bug_anchors or []):
+        for anchor in (bug_snippets + (bug_anchors or [])):
+            if len(test_names) >= 2:
+                break
+            if not _is_unique_snippet(anchor, ""):
+                continue
+            idx = len(test_names)
+            _append_absent_test(
+                tests_rs,
+                test_names,
+                mod_name,
+                f"test_bug_pad_{idx}",
+                anchor,
+                "Bug marker (pad to min F2P)",
+            )
+
+    # No placeholder tests — they are not valid F2P (pass on buggy and fixed trees).
+
     body = f'''#[cfg(test)]
 mod tests {{
     const SRC: &str = concat!(env!("CARGO_MANIFEST_DIR"), "{rel_from_common}");
@@ -283,22 +780,32 @@ mod tests {{
     ]
     diff.extend("+" + ln for ln in lines)
 
-    lib = REPO_PATH / "crates/common_utils/src/lib.rs"
-    content = lib.read_text()
     mod_line = f"mod {mod_name};"
-    if mod_line in content:
-        lib_patch = ""
-    else:
+    lib = REPO_PATH / "crates/common_utils/src/lib.rs"
+    lib_patch = _lib_rs_test_mod_patch(mod_name, lib if lib.exists() else None)
+    # All generated tests are F2P (fail on buggy tree, pass after fix is reverted)
+    final_names = test_names[:max_f2p]
+    return "\n".join(diff) + "\n" + lib_patch, final_names, generation_label
+
+
+def _lib_rs_test_mod_patch(mod_name: str, lib_path: Path | None) -> str:
+    """Build unified diff that registers a #[cfg(test)] mod in common_utils lib.rs."""
+    mod_line = f"mod {mod_name};"
+    addition = ["", "#[cfg(test)]", mod_line]
+
+    if lib_path is not None:
+        content = lib_path.read_text()
+        if mod_line in content:
+            return ""
         lib_lines = content.split("\n")
         insert_at = len(lib_lines)
         for i in range(len(lib_lines) - 1, -1, -1):
             if lib_lines[i].strip():
                 insert_at = i + 1
                 break
-        addition = ["", "#[cfg(test)]", mod_line]
         ctx = lib_lines[max(0, insert_at - 2) : insert_at]
         old_start = max(0, insert_at - 2) + 1
-        lib_patch = (
+        return (
             f"diff --git a/crates/common_utils/src/lib.rs b/crates/common_utils/src/lib.rs\n"
             f"--- a/crates/common_utils/src/lib.rs\n"
             f"+++ b/crates/common_utils/src/lib.rs\n"
@@ -306,7 +813,20 @@ mod tests {{
             + "".join(" " + ln + "\n" for ln in ctx)
             + "".join("+" + ln + "\n" for ln in addition)
         )
-    return "\n".join(diff) + "\n" + lib_patch, test_names[:2] if len(test_names) >= 2 else test_names
+
+    # Offline: fixed tail context for juspay/hyperswitch @ fece9bc3
+    ctx = [
+        '#[cfg(all(feature = "v2", feature = "tokenization_v2"))]',
+        "pub mod tokenization;",
+    ]
+    return (
+        "diff --git a/crates/common_utils/src/lib.rs b/crates/common_utils/src/lib.rs\n"
+        "--- a/crates/common_utils/src/lib.rs\n"
+        "+++ b/crates/common_utils/src/lib.rs\n"
+        "@@ -407,2 +407,5 @@\n"
+        + "".join(" " + ln + "\n" for ln in ctx)
+        + "".join("+" + ln + "\n" for ln in addition)
+    )
 
 
 def cmd_collect(args: argparse.Namespace) -> None:
@@ -355,53 +875,209 @@ def cmd_collect(args: argparse.Namespace) -> None:
     print(f"Collected {len(instances)} instances -> {DATASET_JSON}")
 
 
+def apply_quality_tests_to_instance(
+    inst: dict,
+    model: str = "private-large",
+    *,
+    fallback_source: bool = True,
+    source_only: bool = False,
+    max_llm_lines: int = LLM_MAX_FILE_LINES,
+) -> str:
+    """Regenerate F2P tests (LLM-first). Returns generation label or 'failed'.
+
+    Priority:
+      1. behavioral_llm — full file + AST (local or GitHub-fetched source)
+      2. behavioral_llm_patch — LLM from diff + partial file when file is huge/missing
+      3. source_validated_v4 — snippets verified against clean GitHub source
+    """
+    from swesmith.bug_gen.rust_grounded.generator.test_patch_generator import (
+        TestPatchGenerator,
+    )
+
+    pull = str(inst["pull_number"])
+    patch = inst["patch"]
+    file_path = _primary_crate_path(patch)
+    if not file_path or not file_path.startswith("crates/"):
+        return "failed"
+
+    crate = crate_from_path(file_path)
+    if not crate:
+        return "failed"
+
+    gen = TestPatchGenerator(model=model)
+    problem = inst.get("problem_statement", "")
+    file_content = fetch_source_file(file_path)
+    file_lines = len(file_content.splitlines()) if file_content else 0
+
+    def _apply_llm_result(
+        test_patch: str | None,
+        test_names: list[str] | None,
+        label: str,
+    ) -> str | None:
+        if test_patch and test_names:
+            inst["test_patch"] = test_patch
+            inst["target_crate"] = crate
+            inst["target_file"] = file_path
+            inst["test_cmd"] = test_cmd_for_crate(crate)
+            inst["test_generation"] = label
+            inst["FAIL_TO_PASS"] = [f"regression_tests::{n}" for n in test_names[:2]]
+            return label
+        return None
+
+    # 1) Full-file behavioral (AST + rich prompt)
+    if (
+        not source_only
+        and file_content
+        and crate in LLM_TEST_CRATES
+        and file_lines <= max_llm_lines
+    ):
+        try:
+            tp, names = gen.generate_test_patch(
+                patch, file_path, file_content, str(REPO_PATH)
+            )
+            if r := _apply_llm_result(tp, names, "behavioral_llm"):
+                return r
+        except Exception as exc:
+            print(f"  llm ast {inst['instance_id']}: {exc}")
+
+    # 2) Patch-only / chunked behavioral LLM
+    if not source_only and crate in LLM_TEST_CRATES:
+        chunk = (
+            _chunk_around_patch(file_content, patch)
+            if file_content and file_lines > max_llm_lines
+            else (file_content or "")
+        )
+        try:
+            tp, names = gen.generate_test_patch_patch_only(
+                patch,
+                file_path,
+                problem_statement=problem,
+                file_content=chunk or None,
+            )
+            if r := _apply_llm_result(tp, names, "behavioral_llm_patch"):
+                return r
+        except Exception as exc:
+            print(f"  llm patch-only {inst['instance_id']}: {exc}")
+
+    # 3) Source snippet tests in common_utils (runs with existing harness)
+    if fallback_source and _apply_source_tests_to_instance(inst, pull):
+        return inst.get("test_generation", "source_tightened_v3")
+
+    return "failed"
+
+
 def _apply_source_tests_to_instance(inst: dict, pull: str) -> bool:
-    """Attach common_utils source-analysis tests. Returns False if nothing generated."""
+    """Attach validated source-grep tests in common_utils. Returns False if none."""
     patch = inst["patch"]
     crate_path = _primary_crate_path(patch)
     if not crate_path or not crate_path.startswith("crates/"):
         return False
-    fix_snippets = _extract_removed_snippets(patch)
-    bug_snippets = _extract_added_snippets(patch)
-    if not fix_snippets and not bug_snippets:
-        tokens = re.findall(r"[A-Za-z_][A-Za-z0-9_]{10,}", patch)
-        tokens = [t for t in tokens if t not in ("common_enums", "RequiredField")][:2]
-        if tokens:
-            fix_snippets = [f" {t} " for t in tokens[:1]]
-            bug_snippets = [f" {t} " for t in tokens[1:2]]
-        else:
-            return False
-    test_patch, f2p_names = _make_test_patch(pull, crate_path, fix_snippets, bug_snippets)
+
+    fix_snippets = _select_validated_fix_snippets(patch, crate_path, max_n=5)
+    bug_snippets = _select_validated_bug_snippets(patch, crate_path, max_n=3)
+    fix_anchors = _select_validated_atomic_anchors(patch, crate_path, "-", max_n=12)
+    bug_anchors = _select_validated_atomic_anchors(patch, crate_path, "+", max_n=6)
+
+    if not bug_snippets and not bug_anchors:
+        bug_snippets = _select_bug_lines_from_patch(patch, crate_path, max_n=3)
+        bug_anchors = bug_snippets[:]
+
+    if not fix_snippets and not fix_anchors and not bug_snippets and not bug_anchors:
+        print(f"  warn {inst.get('instance_id')}: no validated snippets/anchors")
+        return False
+
+    test_patch, f2p_names, gen_label = _make_test_patch(
+        pull,
+        crate_path,
+        fix_snippets,
+        bug_snippets,
+        generation_label="source_validated_v5",
+        fix_anchors=fix_anchors,
+        bug_anchors=bug_anchors,
+    )
+    f2p_names = _normalize_pilot_test_names(f2p_names)
+    if len(f2p_names) < 2:
+        relaxed = _select_relaxed_fix_lines(patch, crate_path, max_n=8)
+        if relaxed or bug_snippets or bug_anchors:
+            test_patch, f2p_names, gen_label = _make_test_patch(
+                pull,
+                crate_path,
+                fix_snippets or relaxed[:3],
+                bug_snippets,
+                generation_label="source_validated_v5_relaxed",
+                fix_anchors=fix_anchors or relaxed,
+                bug_anchors=bug_anchors,
+            )
+            f2p_names = _normalize_pilot_test_names(f2p_names)
+    if len(f2p_names) < 2:
+        # Last resort: any `-` line found in clean GitHub source
+        source = fetch_source_file(crate_path)
+        if source:
+            src_n = _normalize_ws(source)
+            emergency: list[str] = []
+            for group in _extract_hunk_line_groups(patch, "-"):
+                for line in group:
+                    line = line.strip()
+                    if len(line) >= 12 and _normalize_ws(line) in src_n:
+                        emergency.append(line)
+            if len(emergency) >= 2 or (emergency and bug_snippets):
+                test_patch, f2p_names, gen_label = _make_test_patch(
+                    pull,
+                    crate_path,
+                    emergency[:4] or fix_snippets,
+                    bug_snippets,
+                    generation_label="source_validated_v5_emergency",
+                    fix_anchors=emergency[:8],
+                    bug_anchors=bug_anchors,
+                )
+                f2p_names = _normalize_pilot_test_names(f2p_names)
+    if len(f2p_names) < 2:
+        print(
+            f"  warn {inst.get('instance_id')}: only {len(f2p_names)} F2P tests "
+            f"(need >= 2)"
+        )
+        return False
+
     inst["test_patch"] = test_patch
     inst["FAIL_TO_PASS"] = f2p_names
     inst["test_cmd"] = TEST_CMD
-    inst["test_generation"] = "source_analysis"
+    inst["test_generation"] = gen_label
     inst["target_crate"] = "common_utils"
     inst["target_file"] = crate_path
     return True
 
 
 def cmd_add_tests(args: argparse.Namespace) -> None:
+    """Add source-grep tests (source_tightened_v3) to all instances."""
     instances = json.loads(DATASET_JSON.read_text())
     updated = []
+    ok = 0
     for inst in instances:
         pull = str(inst["pull_number"])
-        if not _apply_source_tests_to_instance(inst, pull):
-            print(f"  warn {inst['instance_id']}: no snippets")
+        if _apply_source_tests_to_instance(inst, pull):
+            ok += 1
+        else:
+            print(f"  warn {inst['instance_id']}: no usable snippets found")
         updated.append(inst)
     with open(DATASET_JSON, "w") as f:
         json.dump(updated, f, indent=2)
-    print(f"Added source tests to {len(updated)} instances -> {DATASET_JSON}")
+    print(f"Added source tests to {ok}/{len(updated)} instances -> {DATASET_JSON}")
 
 
 def cmd_add_tests_quality(args: argparse.Namespace) -> None:
-    """LLM + AST runtime tests in the bug file; per-crate test_cmd; source fallback."""
+    """LLM behavioral tests in the bug file; per-crate test_cmd; source fallback.
+
+    Test generation priority:
+      1. behavioral_llm  — LLM generates #[test] functions that call real code
+         (TestPatchGenerator rejects source-grep output automatically)
+      2. source_tightened_v3 — multi-line source-grep fallback (if --fallback-source)
+    """
     from swesmith.bug_gen.rust_grounded.generator.test_patch_generator import TestPatchGenerator
 
     gen = TestPatchGenerator(model=args.model)
     instances = json.loads(DATASET_JSON.read_text())
     updated = []
-    stats = {"llm_runtime": 0, "source_fallback": 0, "skipped": 0}
+    stats = {"behavioral_llm": 0, "source_fallback": 0, "skipped": 0}
 
     for inst in instances:
         pull = str(inst["pull_number"])
@@ -427,41 +1103,59 @@ def cmd_add_tests_quality(args: argparse.Namespace) -> None:
             continue
 
         file_lines = len(full_path.read_text().splitlines())
-        try_llm = crate in LLM_TEST_CRATES and file_lines <= getattr(args, "max_llm_lines", LLM_MAX_FILE_LINES)
+        try_llm = (
+            crate in LLM_TEST_CRATES
+            and file_lines <= getattr(args, "max_llm_lines", LLM_MAX_FILE_LINES)
+        )
 
         test_patch: str | None = None
         test_names: list[str] | None = None
         if try_llm:
             content = full_path.read_text()
-            test_patch, test_names = gen.generate_test_patch(
-                patch, file_path, content, str(REPO_PATH)
-            )
+            try:
+                test_patch, test_names = gen.generate_test_patch(
+                    patch, file_path, content, str(REPO_PATH)
+                )
+            except Exception as exc:
+                print(f"  llm error {inst['instance_id']}: {exc}")
         elif crate in LLM_TEST_CRATES:
-            print(f"  source {inst['instance_id']}: file too large ({file_lines} lines) for LLM")
+            print(
+                f"  source {inst['instance_id']}: file too large "
+                f"({file_lines} lines) for LLM"
+            )
 
-        if test_patch and test_names and len(test_names) >= 2:
+        if test_patch and test_names and len(test_names) >= 1:
             inst["test_patch"] = test_patch
             inst["target_crate"] = crate
             inst["target_file"] = file_path
             inst["test_cmd"] = test_cmd_for_crate(crate)
-            inst["test_generation"] = "llm_runtime"
-            inst["FAIL_TO_PASS"] = [f"regression_tests::{n}" for n in test_names[:2]]
-            stats["llm_runtime"] += 1
-            print(f"  ok {inst['instance_id']}: llm ({crate}) -> {test_names[:2]}")
+            inst["test_generation"] = "behavioral_llm"
+            # Prefix with module path: regression_tests::{name}
+            inst["FAIL_TO_PASS"] = [
+                f"regression_tests::{n}" for n in test_names[:2]
+            ]
+            stats["behavioral_llm"] += 1
+            print(
+                f"  ok {inst['instance_id']}: behavioral_llm ({crate}) "
+                f"-> {test_names[:2]}"
+            )
         elif args.fallback_source and _apply_source_tests_to_instance(inst, pull):
             stats["source_fallback"] += 1
-            print(f"  fallback {inst['instance_id']}: source tests in common_utils")
+            gen_label = inst.get("test_generation", "source_tightened_v3")
+            print(
+                f"  fallback {inst['instance_id']}: {gen_label} in common_utils"
+            )
         else:
             stats["skipped"] += 1
-            print(f"  skip {inst['instance_id']}: no quality/source tests")
+            print(f"  skip {inst['instance_id']}: no tests generated")
         updated.append(inst)
 
     with open(DATASET_JSON, "w") as f:
         json.dump(updated, f, indent=2)
     print(
-        f"Quality tests: llm_runtime={stats['llm_runtime']}, "
-        f"source_fallback={stats['source_fallback']}, skipped={stats['skipped']} "
-        f"-> {DATASET_JSON}"
+        f"Quality tests: behavioral_llm={stats['behavioral_llm']}, "
+        f"source_fallback={stats['source_fallback']}, "
+        f"skipped={stats['skipped']} -> {DATASET_JSON}"
     )
 
 

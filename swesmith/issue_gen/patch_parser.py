@@ -30,27 +30,43 @@ class Hunk:
 
     @property
     def before_snippet(self) -> str:
-        """Reconstruct the buggy (before) version of this hunk."""
+        """Reconstruct the pre-``+`` side of the hunk (includes ``-`` removal lines).
+
+        For SWE-smith **bug-introducing** patches (PR-mirror), this is the **clean/fixed**
+        code that was deleted — absent in the buggy tree. Not the buggy state.
+        """
         lines = []
         for line in self.lines:
             if line.kind == "context":
                 lines.append(line.content)
             elif line.kind == "removal":
                 lines.append(line.content)
-            # Skip additions (they don't exist in buggy version)
         return "\n".join(lines)
 
     @property
     def after_snippet(self) -> str:
-        """Reconstruct the fixed (after) version of this hunk."""
+        """Reconstruct the post-``-`` side of the hunk (includes ``+`` addition lines).
+
+        For SWE-smith **bug-introducing** patches, this is the **buggy** code after
+        the patch is applied.
+        """
         lines = []
         for line in self.lines:
             if line.kind == "context":
                 lines.append(line.content)
             elif line.kind == "addition":
                 lines.append(line.content)
-            # Skip removals (they don't exist in fixed version)
         return "\n".join(lines)
+
+    @property
+    def clean_snippet(self) -> str:
+        """Alias for :attr:`before_snippet` under bug-introducing patch semantics."""
+        return self.before_snippet
+
+    @property
+    def buggy_snippet(self) -> str:
+        """Alias for :attr:`after_snippet` under bug-introducing patch semantics."""
+        return self.after_snippet
 
     def has_additions(self) -> bool:
         return any(l.kind == "addition" for l in self.lines)
@@ -74,12 +90,12 @@ class FileDiff:
 
     @property
     def before_snippet(self) -> str:
-        """Full buggy snippet for this file."""
+        """Full clean-side snippet for this file (bug-introducing patches)."""
         return "\n".join(h.before_snippet for h in self.hunks if h.before_snippet)
 
     @property
     def after_snippet(self) -> str:
-        """Full fixed snippet for this file."""
+        """Full buggy-side snippet for this file (bug-introducing patches)."""
         return "\n".join(h.after_snippet for h in self.hunks if h.after_snippet)
 
 

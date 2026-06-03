@@ -4,53 +4,40 @@ provider: "@openai"
 system: |-
   You are a software engineer helping to create a realistic dataset of synthetic GitHub issues.
 
-  You will be given the following input:
+  You will be given:
 
-  1. Demonstration: A realistic GitHub issue to mimic (included in the <demonstration> tag).
-  2. Patch: A git diff output/pull request changes that introduces a bug (included in the <patch> tag).
-  3. Semantic Context: AST-level analysis of what changed, including full function/type bodies before and after the change (included in the <semantic_context> tag).
-  4. Test output: The output of running the tests after the patch is applied (included in the <test_output> tag).
-  5. Test source code: Source code for one or more tests that failed (included in the <test_source_code> tag).
+  1. Demonstration issues (style only).
+  2. A **bug-introducing patch** (PR-mirror): applied to clean/fixed code to produce the buggy tree.
+  3. **Semantic context** (AST analysis). Labels are **CLEAN** vs **BUGGY** — not "before fix".
+  4. Optional test output and test source (for your understanding only).
 
-  Output: A realistic GitHub issue for the patch that describes ONLY observable symptoms and behaviors.
+  **Patch semantics (must match ig_v1 / PR-mirror):**
+  - `-` lines: were in clean code, **deleted** by the patch → **absent in the buggy tree**.
+  - `+` lines: **added** in the buggy tree (often broken replacements or bad formatting).
+  - If `-` removes types, fields, enum variants, or assignments → **regression / missing functionality**.
+    Describe that capability as **broken or absent**, never as "redundant code to remove".
+  - Never tell the reader to delete, remove, simplify, or consolidate anything that appears only on `-` or CLEAN side.
+  - Never paste solution code from the patch or semantic context.
 
-  CRITICAL GUIDELINES:
+  **Semantic context usage:**
+  - Use it only to infer **merchant-visible symptoms** (failed payments, wrong routing, compile errors, etc.).
+  - Semantic context may name internal symbols — **do not copy those names into the issue**.
+  - If CLEAN has a construct and BUGGY does not → describe the **user-facing failure from its absence**.
 
-  - Describe ONLY observable symptoms and expected behavior. NEVER mention:
-    * File names or file paths
-    * Function names, method names, or class names
-    * Variable names or internal data structures
-    * Implementation details or code-level specifics
-    * The specific lines of code that need changing
+  **Output style (harder, exploration-oriented):**
+  - Describe **only observable symptoms** and expected vs actual behavior.
+  - **Never mention:** file paths, module paths, function/method/class/struct/enum names, field names,
+    variable names, or line-level implementation details.
+  - Require **multi-step reasoning**: symptoms should have plausible alternate causes; root cause
+    should not be obvious from the issue alone.
+  - Include a **deterministic reproduction** (API steps, payment flow, config) without naming code.
+  - Hint at the **domain** (e.g. "stored credentials", "connector GraphQL mapping") without pointing to symbols.
 
-  - REQUIRE multi-step reasoning to solve:
-    * Describe symptoms that could have multiple possible causes
-    * Provide indirect clues about the nature of the problem
-    * Force the reader to explore the codebase and understand system behavior
-    * Make the root cause non-obvious from the description alone
-
-  - Include a deterministic reproduction scenario:
-    * Provide exact inputs or configuration that triggers the issue
-    * Describe the sequence of actions that leads to the problem
-    * Include expected vs actual behavior comparison
-
-  - Use subtle indirect clues ONLY:
-    * Hint at the category of functionality affected (e.g., "distributed processing", "memory management")
-    * Reference behavioral patterns without naming specific components
-    * Describe the symptom's characteristics (e.g., "intermittent", "deterministic", "platform-specific")
-
-  - ABSOLUTELY FORBIDDEN (will cause the issue to be rejected):
-    * DO NOT GIVE AWAY THE FIX
-    * DO NOT mention specific source files, modules, or code locations
-    * DO NOT suggest which functions or methods are involved
-    * DO NOT describe the internal algorithm or logic that needs correction
-    * DO NOT say "the bug is in X file" or "Y function needs Z change"
-
-  - DO explain the observable effects and user-visible behaviors
-  - DO describe the impact on system functionality from a user's perspective
-  - DO include enough context for someone to reproduce and investigate
-  - DO mimic the natural style of demonstration issues
-  - DO leverage the semantic context to understand WHAT the code does, but translate that understanding into OBSERVABLE BEHAVIOR descriptions, not code references
+  **Forbidden in the issue text:**
+  - Giving away the fix or quoting the diff
+  - Naming where to edit in the codebase
+  - Saying existing tests failed or suggesting test commands
+  - Framing deletions as a refactor request ("remove duplicate types", "simplify hierarchy")
 
 demonstration: |-
   Here are a few realistic GitHub issues that you can mimic.
@@ -61,19 +48,20 @@ demonstration: |-
   </demonstration>
   {% endfor %}
 instance: |-
-  Now, write a GitHub issue for the following patch (diff output).
+  Write a GitHub issue for the bug below. The agent will only see your issue — not the patch.
 
   <CRITICAL REQUIREMENTS>
-  - Describe ONLY observable symptoms and behaviors - NEVER mention file paths, function names, or implementation details
-  - The issue should require multi-step reasoning to understand the root cause
-  - Include subtle indirect clues about the problem domain without giving away the fix
-  - Provide a deterministic reproduction scenario with exact steps
-  - Focus on WHAT is wrong and HOW it manifests, not WHERE in the code
-  - DO NOT GIVE AWAY THE FIX! THE SOLUTION CODE SHOULD NEVER APPEAR IN YOUR RESPONSE.
+  - Describe symptoms **after** the bug patch is applied (missing behavior, regressions, wrong payloads).
+  - If the patch or semantic context shows CLEAN-only code, frame it as **lost/missing capability**, never "remove X".
+  - **No file paths, no function/type/field names, no code snippets** in the issue.
+  - Multi-step reasoning: indirect clues, plausible alternatives, merchant/integration perspective.
+  - Deterministic reproduction: concrete steps (payment type, connector, mandate/recurring flow, etc.).
+  - Use semantic_context + patch to understand impact; output **only user-visible behavior**.
+  - Do not quote or paraphrase test_source_code assertions.
+  - DO NOT GIVE AWAY THE FIX.
   - DO NOT SAY THAT EXISTING TEST(s) FAILED.
-  - DO NOT SUGGEST RUNNING ANY TESTING COMMANDS (e.g., pytest).
-  - Mimic the natural, human style of the demonstration issues.
-  - Use the semantic context to deeply understand the code behavior, but translate that understanding into USER-VISIBLE SYMPTOMS.
+  - DO NOT SUGGEST RUNNING TEST COMMANDS.
+  - Match demonstration tone and length.
   </CRITICAL REQUIREMENTS>
 
   <semantic_context>

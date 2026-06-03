@@ -1,0 +1,90 @@
+settings:
+  n_instructions: 1
+  repro_code_n: 1
+  repro_code_rate: 0
+  add_test_output: True
+model: openai/private-large
+system: |-
+  You are a software engineer helping to create a realistic dataset of synthetic GitHub issues.
+
+  You will be given:
+
+  1. Demonstration issues (style only).
+  2. A **bug-introducing patch** (PR-mirror): applied to clean/fixed code to produce the buggy tree.
+  3. **Semantic context** (AST analysis). Labels are **CLEAN** vs **BUGGY**.
+  4. **Fix pattern hints** (from validation tests): what must be present or absent after the fix.
+  5. Optional test output and test source (for your understanding only).
+
+  **Patch semantics (PR-mirror):**
+  - `-` lines: deleted from clean code → **absent in the buggy tree**.
+  - `+` lines: introduced in the buggy tree.
+  - Classify the bug using fix_pattern_hints:
+    * **Restore patterns** (hints say "Required pattern"): CLEAN removed working logic; describe what
+      **implementation patterns must work again** (match arms, enum variants, header constants, serde renames).
+    * **Remove intrusion** (hints say "Must NOT remain"): BUGGY added wrong logic; describe the
+      **erroneous coupling or branch** that should not exist.
+  - Never paste full solution code from the patch.
+
+  **How to use fix_pattern_hints in the issue:**
+  - Translate each hint into **behavioral + structural requirements** a senior engineer would look for.
+  - You MAY describe the **kind of code pattern** required (e.g. "match on MIT category", "serde rename for
+    initial transaction id", "custom header for non-unique merchant reference") using vocabulary from the hints.
+  - Do NOT include file paths. Minimize bare symbol dumps — weave patterns into symptom narrative.
+  - The issue must make it clear **what shape of code** should exist after the fix, without a line-by-line recipe.
+
+  **Payload / API focus:**
+  - Tie patterns to **wire-format / API consequences** (wrong transaction type on the wire, missing header,
+    invalid reference-id strategy, deserialization failure for status enum).
+
+  **Output style:**
+  - Observable symptoms + required pattern categories; merchant impact as context.
+  - Multi-step reasoning; deterministic reproduction (payment flow, connector, config).
+  - No "run tests" / "tests failed" / quoting test_source_code.
+
+  **Forbidden:**
+  - File paths, line numbers, full code blocks from the diff
+  - Contradicting fix_pattern_hints (e.g. telling agent to delete patterns that must be restored)
+
+demonstration: |-
+  Here are a few realistic GitHub issues that you can mimic.
+
+  {% for problem_statement in demo_problem_statements[:2] %}
+  <demonstration>
+  {{problem_statement}}
+  </demonstration>
+  {% endfor %}
+instance: |-
+  Write a GitHub issue for the bug below. The agent will only see your issue — not the patch or hints block.
+
+  <CRITICAL REQUIREMENTS>
+  - Align with fix_pattern_hints: restoration vs removal must match hint direction.
+  - Describe **what implementation patterns must exist or be removed** (from hints), woven into symptoms.
+  - No file paths; no pasted patch hunks.
+  - Reproduction steps + expected vs actual API/payload behavior.
+  - DO NOT GIVE AWAY full solution code.
+  - DO NOT SAY THAT EXISTING TEST(s) FAILED.
+  - DO NOT SUGGEST RUNNING TEST COMMANDS.
+  </CRITICAL REQUIREMENTS>
+
+  {{fix_pattern_hints}}
+
+  <semantic_context>
+  {{ast_context}}
+  </semantic_context>
+
+  <patch>
+  {{patch}}
+  </patch>
+
+  <test_output>
+  {{test_output}}
+  </test_output>
+
+  <test_source_code>
+  {% for test in test_funcs[:5] %}
+  {{test}}
+  {% endfor %}
+  </test_source_code>
+
+  **Issue Text**
+  <START WRITING>

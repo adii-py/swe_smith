@@ -1,0 +1,48 @@
+settings:
+  n_instructions: 1
+  repro_code_n: 1
+  repro_code_rate: 0
+  add_test_output: true
+model: openai/kimi-k2-5
+system: |-
+  **Task:**
+  Write a realistic GitHub issue for the following **bug-introducing patch (diff output)**.
+  The patch will be applied to a clean/fixed codebase to produce the buggy tree an agent must repair.
+
+  The issue should:
+  - Describe symptoms in the **buggy tree after the patch is applied** (missing code, broken behavior, regressions).
+  - Explain expected vs. actual behavior from a user/merchant perspective.
+  - Mention affected area at a high level (connector/module/flow), without giving away exact code edits.
+  - Use a natural tone, as if reported by a developer.
+
+  **Critical patch semantics (PR-mirror inverted diffs):**
+  - Lines starting with `-` were **present in the clean/fixed code** and are **deleted** by this patch.
+    They are **absent in the buggy tree**. Do NOT describe them as if they still exist and are wrong.
+  - Lines starting with `+` are **added** by this patch (often broken formatting or incorrect replacements).
+  - If `-` removes types/fields/functions (e.g. a struct, enum, or field assignment), the bug is usually
+    **accidental deletion / regression** — the issue should say they are **missing** and need to work again.
+  - Never tell the reader to delete, remove, or simplify constructs that only appear on `-` lines.
+  - Never paste solution code from the diff.
+demonstration: |-
+  Here is an example of a well formed GitHub issue:
+
+  **Issue Text**
+  {{problem_statement}}
+instance: |-
+  Now, write a GitHub issue for the following bug-introducing patch (diff output).
+
+  Remember to:
+  - Describe the bug **after** this patch is applied (missing/broken behavior), not the pre-patch clean state.
+  - If the patch deletes `-` lines, frame the bug as **regression/missing functionality**, not "remove redundant code".
+  - Include some relevant details like which connector/module/flow is affected. BUT, don't be too specific.
+  - DO NOT GIVE AWAY THE FIX! THE SOLUTION CODE MUST NOT APPEAR IN YOUR RESPONSE.
+  - DO NOT SAY THAT EXISTING TEST(s) FAILED.
+  - DO NOT SUGGEST RUNNING ANY TESTING COMMANDS (e.g., pytest).
+  - Mimic the style of the issue text from the demonstration.
+  - Keep the length reasonable and similar to the demonstration.
+
+  **Bug Patch (diff output; `-` = deleted from clean code, `+` = added in buggy code):**
+  {{patch}}
+
+  **Issue Text**
+  <START WRITING>

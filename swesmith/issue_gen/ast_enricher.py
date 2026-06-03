@@ -218,12 +218,19 @@ class SemanticDiffReport:
     imports_added: list[str] = field(default_factory=list)
     imports_removed: list[str] = field(default_factory=list)
     summary: dict[str, Any] = field(default_factory=dict)
+    bug_introducing: bool = True
 
     def to_markdown(self) -> str:
         """Convert report to markdown for LLM consumption."""
         lines = []
         lines.append("## Semantic Change Analysis")
         lines.append("")
+        if self.bug_introducing:
+            lines.append(
+                "**Patch type:** bug-introducing (PR-mirror). "
+                "CLEAN = code deleted by patch (missing in buggy tree). "
+                "BUGGY = code added or resulting state after patch."
+            )
         lines.append(f"**Files changed:** {len(self.files_changed)}")
         lines.append(f"**Total semantic changes:** {len(self.changes)}")
         lines.append("")
@@ -232,9 +239,15 @@ class SemanticDiffReport:
         if self.imports_added or self.imports_removed:
             lines.append("### Import Changes")
             for imp in self.imports_added:
-                lines.append(f"- ADDED: `{imp}`")
+                if self.bug_introducing:
+                    lines.append(f"- In BUGGY tree: `{imp}`")
+                else:
+                    lines.append(f"- ADDED: `{imp}`")
             for imp in self.imports_removed:
-                lines.append(f"- REMOVED: `{imp}`")
+                if self.bug_introducing:
+                    lines.append(f"- Missing from BUGGY (was in CLEAN): `{imp}`")
+                else:
+                    lines.append(f"- REMOVED: `{imp}`")
             lines.append("")
 
         # Changes by file
@@ -257,24 +270,38 @@ class SemanticDiffReport:
                 if change.before_snippet and change.after_snippet:
                     lines.append("")
                     lines.append("```")
-                    lines.append("--- BEFORE (buggy) ---")
+                    if self.bug_introducing:
+                        lines.append("--- CLEAN (deleted by patch; absent in buggy tree) ---")
+                    else:
+                        lines.append("--- BEFORE (buggy) ---")
                     lines.append(change.before_snippet)
                     lines.append("```")
                     lines.append("")
                     lines.append("```")
-                    lines.append("--- AFTER (fixed) ---")
+                    if self.bug_introducing:
+                        lines.append("--- BUGGY (after patch is applied) ---")
+                    else:
+                        lines.append("--- AFTER (fixed) ---")
                     lines.append(change.after_snippet)
                     lines.append("```")
                 elif change.before_snippet:
                     lines.append("")
                     lines.append("```")
-                    lines.append("--- REMOVED (was in buggy) ---")
+                    if self.bug_introducing:
+                        lines.append(
+                            "--- CLEAN only (regression: missing from buggy tree) ---"
+                        )
+                    else:
+                        lines.append("--- REMOVED (was in buggy) ---")
                     lines.append(change.before_snippet)
                     lines.append("```")
                 elif change.after_snippet:
                     lines.append("")
                     lines.append("```")
-                    lines.append("--- ADDED (in fixed) ---")
+                    if self.bug_introducing:
+                        lines.append("--- BUGGY only (introduced by patch) ---")
+                    else:
+                        lines.append("--- ADDED (in fixed) ---")
                     lines.append(change.after_snippet)
                     lines.append("```")
 
@@ -286,10 +313,13 @@ class SemanticDiffReport:
 class ASTEnricher:
     """Enrich patch hunks with semantic context."""
 
+    def __init__(self, bug_introducing: bool = True):
+        self.bug_introducing = bug_introducing
+
     def enrich(self, patch: str) -> SemanticDiffReport:
         """Build a semantic diff report from a raw patch string."""
         file_diffs = parse_patch(patch)
-        report = SemanticDiffReport()
+        report = SemanticDiffReport(bug_introducing=self.bug_introducing)
 
         for file_diff in file_diffs:
             report.files_changed.append(file_diff.path)
@@ -413,8 +443,15 @@ class ASTEnricher:
         kind_label = kind
 
         if change_type == "added":
+            if self.bug_introducing:
+                return f"{kind_label.capitalize()} `{name}` appears in the buggy tree (introduced or altered by the patch)."
             return f"New {kind_label} `{name}` was added."
         if change_type == "removed":
+            if self.bug_introducing:
+                return (
+                    f"{kind_label.capitalize()} `{name}` is missing in the buggy tree "
+                    f"(existed in clean code removed by the patch)."
+                )
             return f"Existing {kind_label} `{name}` was removed."
 
         if classification == "signature_change":
@@ -425,6 +462,6 @@ class ASTEnricher:
         return f"{kind_label.capitalize()} `{name}` was modified."
 
 
-def enrich_patch(patch: str) -> SemanticDiffReport:
+def enrich_patch(patch: str, bug_introducing: bool = True) -> SemanticDiffReport:
     """Convenience function: build semantic diff report from patch string."""
-    return ASTEnricher().enrich(patch)
+    return ASTEnricher(bug_introducing=bug_introducing).enrich(patch)

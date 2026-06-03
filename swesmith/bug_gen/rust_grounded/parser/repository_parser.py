@@ -2,9 +2,10 @@
 
 import json
 import subprocess
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set
 
 from .rust_ast import RustAstExtractor, FunctionInfo, StructInfo
 
@@ -194,3 +195,65 @@ class RepositoryParser:
             "crate": self.get_file_crate(func.file_path),
             "imports": [imp for imp in self.ast_extractor.imports if imp.file_path == func.file_path],
         }
+
+    def export_ast(
+        self,
+        output_path: str | Path,
+        *,
+        include_bodies: bool = False,
+        body_preview_chars: int = 500,
+    ) -> Path:
+        """Serialize parsed AST to JSON for offline use."""
+        output_path = Path(output_path)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+
+        functions: Dict[str, Any] = {}
+        for key, func in self.ast_extractor.functions.items():
+            entry = asdict(func)
+            if not include_bodies:
+                body = entry.pop("body", "")
+                entry["body_preview"] = body[:body_preview_chars]
+                entry["body_len"] = len(body)
+            functions[key] = entry
+
+        structs = {k: asdict(v) for k, v in self.ast_extractor.structs.items()}
+        imports = [asdict(i) for i in self.ast_extractor.imports]
+        modules = [asdict(m) for m in self.ast_extractor.modules]
+
+        crates = []
+        if self.workspace:
+            for crate in self.workspace.members:
+                crates.append(
+                    {
+                        "name": crate.name,
+                        "version": crate.version,
+                        "path": crate.path,
+                        "dependencies": crate.dependencies,
+                        "targets": crate.targets,
+                    }
+                )
+
+        payload = {
+            "repo_path": str(self.repo_path.resolve()),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "stats": {
+                "rust_files": len(self.all_rust_files),
+                "functions": len(functions),
+                "structs": len(structs),
+                "imports": len(imports),
+                "modules": len(modules),
+                "crates": len(crates),
+            },
+            "crates": crates,
+            "rust_files": sorted(self.all_rust_files),
+            "functions": functions,
+            "structs": structs,
+            "imports": imports,
+            "modules": modules,
+        }
+
+        with open(output_path, "w") as f:
+            json.dump(payload, f, indent=2)
+
+        print(f"Wrote AST index to {output_path} ({output_path.stat().st_size / 1e6:.1f} MB)")
+        return output_path

@@ -5,14 +5,24 @@ the pipeline generates patches that INTRODUCE bugs (not fix them), so the
 prompt must be explicit about direction so assertions are correct:
 - Test should FAIL when the bug patch is applied
 - Test should PASS on the original (unmodified) code
+
+Design principle: tests must be BEHAVIORAL (exercise runtime logic), never
+source-grep (reading source files as text to check string presence). Source-grep
+tests are trivially solved by any model that reads the bug patch.
 """
 
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from dotenv import load_dotenv
 from litellm import completion
+
+# Project .env — override=True so shell exports do not shadow .env
+_env_path = Path(__file__).resolve().parents[4] / ".env"
+load_dotenv(_env_path, override=True)
 from tree_sitter import Language, Parser
 import tree_sitter_rust
 from unidiff import PatchSet
@@ -40,15 +50,19 @@ class BugPattern:
     description: str
     original_lines: List[str]
     buggy_lines: List[str]
+    # Deletion-specific metadata
+    deleted_enum_variants: List[str] = field(default_factory=list)
+    deleted_function_calls: List[str] = field(default_factory=list)
+    is_pure_deletion: bool = False  # True when patch only removes lines
 
 
 class TestPatchGenerator:
     """Generate test patches that detect bugs introduced by bug patches."""
 
-    def __init__(self, model: str = "private-large"):
-        self.model = model
-        self.api_key = os.getenv("LITE_LLM_API_KEY", "")
-        self.api_base = os.getenv("LITE_LLM_URL", "")
+    def __init__(self, model: str | None = None):
+        self.model = model or os.getenv("LITE_LLM_MODEL", "private-large")
+        self.api_key = os.getenv("LITE_LLM_API_KEY", "") or os.getenv("OPENAI_API_KEY", "")
+        self.api_base = (os.getenv("LITE_LLM_URL", "") or os.getenv("OPENAI_API_BASE", "")).rstrip("/")
         self._parser = None
 
     @property
@@ -66,7 +80,7 @@ class TestPatchGenerator:
         file_content: str,
         repo_path: str = "",
     ) -> Tuple[Optional[str], Optional[List[str]]]:
-        """Generate a test patch for a given bug patch.
+        """Generate a behavioral test patch for a given bug patch.
 
         Args:
             bug_patch: The unified diff that introduces a bug.
@@ -76,6 +90,7 @@ class TestPatchGenerator:
 
         Returns:
             (test_patch, test_names) or (None, None) on failure.
+            test_names are the bare function names (no module prefix).
         """
         # Parse file with tree-sitter
         functions = self._extract_functions(file_content)
@@ -94,12 +109,12 @@ class TestPatchGenerator:
         # Get focused context around bug location
         file_chunk = self._chunk_file_by_context(file_content, patch_line)
 
-        # Classify bug type for better prompt guidance
+        # Classify bug type for additional prompt guidance
         bug_type = self._classify_bug_type(
             bug_pattern.original_lines, bug_pattern.buggy_lines
         )
 
-        # Build prompt with explicit bug direction
+        # Build prompt — deletion vs modification diverges here
         prompt = self._build_prompt(
             bug_pattern, relevant_funcs, file_chunk, file_path, bug_patch, bug_type
         )
@@ -107,6 +122,11 @@ class TestPatchGenerator:
         # Call LLM
         test_code = self._call_llm_for_test(prompt)
         if not test_code:
+            return None, None
+
+        # Reject source-grep tests before they make it into the dataset
+        if self._is_source_grep_test(test_code):
+            print("  Rejected: LLM generated source-grep test (forbidden)")
             return None, None
 
         test_names = self._extract_test_names(test_code)
@@ -119,6 +139,116 @@ class TestPatchGenerator:
             return None, None
 
         return test_patch, test_names
+
+    def generate_test_patch_patch_only(
+        self,
+        bug_patch: str,
+        file_path: str,
+        problem_statement: str = "",
+        file_content: str | None = None,
+    ) -> Tuple[Optional[str], Optional[List[str]]]:
+        """Generate behavioral tests using only the bug patch (+ optional partial file).
+
+        Use when the full source file is unavailable or too large for AST parsing.
+        """
+        bug_pattern = self._analyze_bug_patch(bug_patch, [])
+        if not bug_pattern:
+            bug_pattern = BugPattern(
+                bug_type="unknown",
+                affected_function="unknown",
+                changed_lines=[1],
+                description="Patch-only analysis",
+                original_lines=[],
+                buggy_lines=[],
+            )
+            for line in bug_patch.splitlines():
+                if line.startswith("-") and not line.startswith("---"):
+                    bug_pattern.original_lines.append(line[1:])
+                elif line.startswith("+") and not line.startswith("+++"):
+                    bug_pattern.buggy_lines.append(line[1:])
+            bug_pattern.is_pure_deletion = (
+                len(bug_pattern.original_lines) > 0 and len(bug_pattern.buggy_lines) == 0
+            )
+            bug_pattern.deleted_enum_variants = self._extract_deleted_enum_variants(
+                bug_pattern.original_lines
+            )
+
+        chunk = ""
+        if file_content:
+            lines = file_content.splitlines()
+            chunk = "\n".join(lines[: min(400, len(lines))])
+
+        bug_type = self._classify_bug_type(
+            bug_pattern.original_lines, bug_pattern.buggy_lines
+        )
+        prompt = self._build_patch_only_prompt(
+            bug_pattern, file_path, bug_patch, bug_type, chunk, problem_statement
+        )
+        test_code = self._call_llm_for_test(prompt)
+        if not test_code or self._is_source_grep_test(test_code):
+            return None, None
+
+        test_names = self._extract_test_names(test_code)
+        if not test_names:
+            return None, None
+
+        # Need file_content for diff line numbers; use minimal stub if missing
+        base_content = file_content or "// patch-only generation\n"
+        test_patch = self._create_test_patch(file_path, base_content, test_code)
+        return test_patch, test_names
+
+    def _build_patch_only_prompt(
+        self,
+        bug_pattern: BugPattern,
+        file_path: str,
+        patch_text: str,
+        bug_type: str,
+        file_chunk: str,
+        problem_statement: str,
+    ) -> str:
+        """LLM prompt when we only have the unified diff, not full AST context."""
+        code_diff = self._format_original_vs_buggy(bug_pattern)
+        ps = f"\n## ISSUE DESCRIPTION\n{problem_statement[:1200]}\n" if problem_statement else ""
+        chunk_sec = (
+            f"\n## PARTIAL FILE CONTEXT\n```rust\n{file_chunk[:2500]}\n```\n"
+            if file_chunk
+            else ""
+        )
+        variants = ""
+        if bug_pattern.deleted_enum_variants:
+            variants = "\nDeleted enum/match variants:\n" + "\n".join(
+                f"- `{v}`" for v in bug_pattern.deleted_enum_variants
+            )
+
+        return f"""You are a Rust testing expert. Generate behavioral unit tests for a bug introduced by this patch.
+
+**CRITICAL**: The patch INTRODUCES a bug. Tests must FAIL on buggy code and PASS on the original correct code.
+File: `{file_path}`
+Bug type: {bug_type}
+{variants}
+{ps}
+{chunk_sec}
+## BUG PATCH
+```diff
+{patch_text[:3000]}
+```
+
+{code_diff}
+
+{self._BEHAVIORAL_RULES}
+
+## YOUR TASK
+Write TWO `#[test]` functions that:
+1. Import types/functions from the module under test (`use super::*;` or explicit paths)
+2. Exercise the code path affected by the patch with realistic inputs
+3. Assert correct behavior (so tests fail when the bug is present)
+
+If the bug deleted match arms, construct the deleted enum variants and call the affected function.
+If the bug changed a value or condition, use inputs where the wrong branch produces a detectably wrong result.
+
+## OUTPUT FORMAT
+Return ONLY a ```rust code block with 2 `#[test]` functions (no mod wrapper).
+"""
 
     # ------------------------------------------------------------------
     # AST parsing
@@ -212,6 +342,11 @@ class TestPatchGenerator:
             print(f"  Patch parse failed: {e}")
             return None
 
+        all_original: List[str] = []
+        all_buggy: List[str] = []
+        changed_function = None
+        first_hunk_start = 1
+
         for file in patch:
             for hunk in file:
                 original_lines: List[str] = []
@@ -219,16 +354,20 @@ class TestPatchGenerator:
                 added_error_handling = False
                 added_validation = False
                 removed_guard = False
-                changed_function = None
 
                 for line in hunk:
                     line_text = line.value
                     if line.is_removed:
                         original_lines.append(line_text)
+                        all_original.append(line_text)
+                        if any(
+                            x in line_text
+                            for x in ["if ", "guard", "check", "validate", "verify"]
+                        ):
+                            removed_guard = True
                     elif line.is_added:
                         buggy_lines.append(line_text)
-
-                        # Detect common bug-introduction patterns
+                        all_buggy.append(line_text)
                         if any(
                             x in line_text
                             for x in [".map_err(", ".ok_or(", "?;", "change_context("]
@@ -239,60 +378,91 @@ class TestPatchGenerator:
                             for x in ["if let", ".is_none()", ".is_some()", ".is_empty()"]
                         ):
                             added_validation = True
-                    elif line.is_removed:
-                        # Check if a guard/condition was removed
-                        if any(
-                            x in line_text
-                            for x in ["if ", "guard", "check", "validate", "verify"]
-                        ):
-                            removed_guard = True
 
-                # Find which function was changed
-                for func in functions:
-                    if func.start_line <= hunk.source_start <= func.end_line:
-                        changed_function = func.name
-                        break
+                if changed_function is None:
+                    first_hunk_start = hunk.source_start
+                    for func in functions:
+                        if func.start_line <= hunk.source_start <= func.end_line:
+                            changed_function = func.name
+                            break
 
-                if not changed_function and functions:
-                    changed_function = functions[0].name
+        if not changed_function and functions:
+            changed_function = functions[0].name
 
-                # Determine bug type label
-                if removed_guard:
-                    bug_type = "removed_guard"
-                elif added_error_handling:
-                    bug_type = "missing_error_handling"
-                elif added_validation:
-                    bug_type = "missing_validation"
-                else:
-                    bug_type = "unknown"
+        # Determine bug type label
+        is_pure_deletion = len(all_original) > 0 and len(all_buggy) == 0
+        if removed_guard:
+            bug_type = "removed_guard"
+        elif is_pure_deletion:
+            bug_type = "deleted_code"
+        elif added_error_handling:
+            bug_type = "missing_error_handling"
+        elif added_validation:
+            bug_type = "missing_validation"
+        else:
+            bug_type = "unknown"
 
-                if changed_function:
-                    return BugPattern(
-                        bug_type=bug_type,
-                        affected_function=changed_function,
-                        changed_lines=list(
-                            range(
-                                hunk.source_start,
-                                hunk.source_start + hunk.source_length,
-                            )
-                        ),
-                        description=f"Bug type '{bug_type}' in {changed_function}",
-                        original_lines=original_lines,
-                        buggy_lines=buggy_lines,
-                    )
+        # Extract deleted enum variants (match arms like `Foo::Bar { } =>`)
+        deleted_variants = self._extract_deleted_enum_variants(all_original)
+        # Extract deleted function calls
+        deleted_calls = self._extract_deleted_function_calls(all_original)
 
-        # Fallback: return a generic pattern if we couldn't determine specifics
-        if functions:
+        if changed_function:
             return BugPattern(
-                bug_type="unknown",
-                affected_function=functions[0].name,
-                changed_lines=[1],
-                description="Unknown bug pattern",
-                original_lines=[],
-                buggy_lines=[],
+                bug_type=bug_type,
+                affected_function=changed_function,
+                changed_lines=list(range(first_hunk_start, first_hunk_start + 10)),
+                description=f"Bug type '{bug_type}' in {changed_function}",
+                original_lines=all_original,
+                buggy_lines=all_buggy,
+                deleted_enum_variants=deleted_variants,
+                deleted_function_calls=deleted_calls,
+                is_pure_deletion=is_pure_deletion,
+            )
+
+        # Fallback: first function in file, or name from patch context
+        if not changed_function:
+            fn_m = re.search(r"\bfn\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(", patch_text)
+            changed_function = functions[0].name if functions else (fn_m.group(1) if fn_m else "unknown")
+
+        if all_original or all_buggy:
+            return BugPattern(
+                bug_type=bug_type,
+                affected_function=changed_function,
+                changed_lines=list(range(first_hunk_start, first_hunk_start + 10)),
+                description=f"Bug type '{bug_type}' in {changed_function}",
+                original_lines=all_original,
+                buggy_lines=all_buggy,
+                deleted_enum_variants=deleted_variants,
+                deleted_function_calls=deleted_calls,
+                is_pure_deletion=is_pure_deletion,
             )
 
         return None
+
+    def _extract_deleted_enum_variants(self, removed_lines: List[str]) -> List[str]:
+        """Extract enum variant names from deleted match arms, e.g. Foo::Bar { } =>"""
+        variants: List[str] = []
+        variant_re = re.compile(r"([A-Z][A-Za-z0-9_]*(?:::[A-Z][A-Za-z0-9_]*)+)\s*(?:\{[^}]*\})?\s*=>")
+        for line in removed_lines:
+            text = line.lstrip()
+            for m in variant_re.finditer(text):
+                v = m.group(1)
+                if v not in variants:
+                    variants.append(v)
+        return variants[:4]
+
+    def _extract_deleted_function_calls(self, removed_lines: List[str]) -> List[str]:
+        """Extract function/method names called in deleted lines."""
+        calls: List[str] = []
+        call_re = re.compile(r"\b([a-z_][a-zA-Z0-9_]*)\s*\(")
+        for line in removed_lines:
+            text = line.lstrip()
+            for m in call_re.finditer(text):
+                name = m.group(1)
+                if name not in ("if", "while", "for", "match", "let", "return") and name not in calls:
+                    calls.append(name)
+        return calls[:4]
 
     def _classify_bug_type(
         self, original_lines: List[str], buggy_lines: List[str]
@@ -351,7 +521,7 @@ class TestPatchGenerator:
         return "unknown"
 
     # ------------------------------------------------------------------
-    # Prompt building (KEY FIX: bug direction)
+    # Prompt building
     # ------------------------------------------------------------------
 
     def _build_prompt(
@@ -363,106 +533,273 @@ class TestPatchGenerator:
         patch_text: str,
         bug_type: str,
     ) -> str:
-        """Build the LLM prompt. Critically, tells the model the patch INTRODUCES a bug."""
+        """Build the LLM prompt for behavioral test generation.
 
-        # Format function signatures
-        func_signatures = []
+        Critically:
+        - Tells the model the patch INTRODUCES a bug.
+        - Explicitly forbids source-grep tests.
+        - Uses deletion-specific prompt when the bug is a pure code deletion.
+        """
+        if bug_pattern.is_pure_deletion and bug_pattern.deleted_enum_variants:
+            return self._build_deletion_match_prompt(
+                bug_pattern, functions, file_chunk, file_path, patch_text
+            )
+        if bug_pattern.is_pure_deletion:
+            return self._build_deletion_prompt(
+                bug_pattern, functions, file_chunk, file_path, patch_text
+            )
+        return self._build_modification_prompt(
+            bug_pattern, functions, file_chunk, file_path, patch_text, bug_type
+        )
+
+    def _format_func_signatures(self, functions: List[FunctionInfo]) -> str:
+        lines = []
         for func in functions:
-            params_str = ", ".join(func.params[:3])
+            params_str = ", ".join(func.params[:4])
             ret = f" -> {func.return_type}" if func.return_type else ""
             async_str = "async " if func.is_async else ""
             pub_str = "pub " if func.is_pub else ""
-            func_signatures.append(f"{pub_str}{async_str}fn {func.name}({params_str}){ret}")
+            lines.append(f"{pub_str}{async_str}fn {func.name}({params_str}){ret}")
+        return "\n".join(lines)
 
-        # Build original vs buggy comparison
-        comparison_section = ""
-        if bug_pattern.original_lines or bug_pattern.buggy_lines:
-            comparison_lines = ["## ORIGINAL vs BUGGY CODE COMPARISON"]
-            if bug_pattern.original_lines:
-                comparison_lines.append("### Original (correct) code:")
-                comparison_lines.append("```rust")
-                for line in bug_pattern.original_lines:
-                    comparison_lines.append(line.rstrip())
-                comparison_lines.append("```")
-            if bug_pattern.buggy_lines:
-                comparison_lines.append("### Buggy (patched) code:")
-                comparison_lines.append("```rust")
-                for line in bug_pattern.buggy_lines:
-                    comparison_lines.append(line.rstrip())
-                comparison_lines.append("```")
-            comparison_section = "\n".join(comparison_lines)
+    def _format_original_vs_buggy(self, bug_pattern: BugPattern) -> str:
+        parts = []
+        if bug_pattern.original_lines:
+            parts.append("### ORIGINAL (correct) code — was DELETED by the bug patch:")
+            parts.append("```rust")
+            parts.extend(l.rstrip() for l in bug_pattern.original_lines[:40])
+            parts.append("```")
+        if bug_pattern.buggy_lines:
+            parts.append("### BUGGY (patched) code — was ADDED by the bug patch:")
+            parts.append("```rust")
+            parts.extend(l.rstrip() for l in bug_pattern.buggy_lines[:20])
+            parts.append("```")
+        return "\n".join(parts)
 
-        prompt = f"""You are a Rust testing expert. Generate a test that detects a specific bug.
+    _BEHAVIORAL_RULES = """\
+## ABSOLUTE RULES — MUST FOLLOW
+1. ❌ NEVER read source files as text (`std::fs::read_to_string`, `include_str!`, etc.)
+2. ❌ NEVER assert that source code contains a string (`src.contains(...)`)
+3. ❌ NEVER import or use `std::fs` in tests
+4. ✅ CALL real functions/methods from the module with actual arguments
+5. ✅ ASSERT on return values, errors, or side effects
+6. ✅ Use `use super::*;` to access module items
+7. ✅ Tests must COMPILE — only reference types and functions that actually exist
+8. ✅ Tests must FAIL on the buggy (patched) code and PASS on the original"""
 
-**CRITICAL**: This patch INTRODUCES a bug (NOT a fix). The patched code is BUGGY. The original code is CORRECT.
-Your test must FAIL when run against the buggy (patched) code and PASS against the original (correct) code.
+    def _build_deletion_match_prompt(
+        self,
+        bug_pattern: BugPattern,
+        functions: List[FunctionInfo],
+        file_chunk: str,
+        file_path: str,
+        patch_text: str,
+    ) -> str:
+        """Prompt specialised for deletion of match arms (most common PR-mirror bug)."""
+        variants_list = "\n".join(f"  - `{v}`" for v in bug_pattern.deleted_enum_variants)
+        func_sigs = self._format_func_signatures(functions)
+        code_diff = self._format_original_vs_buggy(bug_pattern)
 
-## BUG ANALYSIS
-Bug Type: {bug_type}
-Affected Function: {bug_pattern.affected_function}
-Description: {bug_pattern.description}
+        return f"""You are a Rust testing expert. A bug was introduced by DELETING match arms from function `{bug_pattern.affected_function}`.
 
-## RELEVANT FUNCTION SIGNATURES
+**BUG SUMMARY**: The following enum variants were removed from a `match` expression inside `{bug_pattern.affected_function}`.
+After the bug is applied, calling the function with any of these variants will cause a compile error OR return a wrong/unexpected result.
+
+## DELETED MATCH ARM VARIANTS
+{variants_list}
+
+## FUNCTION SIGNATURES (call only these)
 ```rust
-{chr(10).join(func_signatures)}
+{func_sigs}
+```
+
+## CODE CONTEXT (around the match expression)
+```rust
+{file_chunk[:2000]}
+```
+
+## WHAT WAS DELETED
+{code_diff}
+
+## BUG PATCH (for reference)
+```diff
+{patch_text[:1000]}
+```
+
+{self._BEHAVIORAL_RULES}
+
+## YOUR TASK
+Write TWO `#[test]` functions that each:
+1. Construct one of the DELETED enum variants (pick from the list above)
+2. Call `{bug_pattern.affected_function}` (or the nearest testable wrapper) with that variant
+3. Assert the result is `Ok(...)` / `Some(...)` / the expected non-error value
+
+The tests must FAIL when the match arm is absent (buggy) and PASS when the arm is present (original).
+
+If `{bug_pattern.affected_function}` is async, use `#[tokio::test]` and `.await`.
+If it requires complex setup you cannot build in a unit test, test the match arm logic
+directly by calling a simpler helper or constructing the enum and asserting on pattern matches.
+
+## OUTPUT FORMAT
+Return ONLY a ```rust code block containing exactly 2 `#[test]` functions (no mod wrapper):
+
+```rust
+#[test]
+fn test_deleted_variant_handled() {{
+    // construct the deleted variant and assert the function handles it correctly
+}}
+
+#[test]
+fn test_deleted_variant_result_type() {{
+    // verify the Ok/Some result shape for another deleted variant
+}}
+```
+"""
+
+    def _build_deletion_prompt(
+        self,
+        bug_pattern: BugPattern,
+        functions: List[FunctionInfo],
+        file_chunk: str,
+        file_path: str,
+        patch_text: str,
+    ) -> str:
+        """Prompt for pure deletion bugs that don't involve match arms."""
+        func_sigs = self._format_func_signatures(functions)
+        code_diff = self._format_original_vs_buggy(bug_pattern)
+        deleted_calls = (
+            ", ".join(f"`{c}`" for c in bug_pattern.deleted_function_calls)
+            if bug_pattern.deleted_function_calls
+            else "see deleted code below"
+        )
+
+        return f"""You are a Rust testing expert. A bug was introduced by DELETING code from `{bug_pattern.affected_function}`.
+
+**BUG SUMMARY**: Lines were removed from `{bug_pattern.affected_function}`. The deleted code provided functionality
+that is now missing. Tests must verify that functionality still works (they will FAIL on buggy code).
+
+## DELETED FUNCTIONALITY
+The following calls/logic were removed: {deleted_calls}
+
+## FUNCTION SIGNATURES
+```rust
+{func_sigs}
+```
+
+## CODE CONTEXT
+```rust
+{file_chunk[:2000]}
+```
+
+## WHAT WAS DELETED
+{code_diff}
+
+## BUG PATCH
+```diff
+{patch_text[:1000]}
+```
+
+{self._BEHAVIORAL_RULES}
+
+## YOUR TASK
+Write TWO `#[test]` functions that exercise the deleted functionality:
+1. Construct valid inputs that would exercise the code that was deleted
+2. Assert on the return value, side effects, or error type
+3. Tests FAIL when the deletion is present, PASS when the code is restored
+
+## OUTPUT FORMAT
+Return ONLY a ```rust code block with 2 `#[test]` functions (no mod wrapper).
+"""
+
+    def _build_modification_prompt(
+        self,
+        bug_pattern: BugPattern,
+        functions: List[FunctionInfo],
+        file_chunk: str,
+        file_path: str,
+        patch_text: str,
+        bug_type: str,
+    ) -> str:
+        """Prompt for modification bugs (value changes, logic flips, wrong operators)."""
+        func_sigs = self._format_func_signatures(functions)
+        code_diff = self._format_original_vs_buggy(bug_pattern)
+
+        return f"""You are a Rust testing expert. A bug was INTRODUCED by modifying function `{bug_pattern.affected_function}`.
+
+**BUG TYPE**: {bug_type}
+**DESCRIPTION**: {bug_pattern.description}
+
+The patched code is WRONG. The original code is CORRECT.
+Your tests must FAIL on the buggy (patched) code and PASS on the original.
+
+## FUNCTION SIGNATURES
+```rust
+{func_sigs}
 ```
 
 ## CODE CONTEXT (around bug location)
 ```rust
-{file_chunk}
+{file_chunk[:2000]}
 ```
 
-{comparison_section}
+## ORIGINAL vs BUGGY CODE
+{code_diff}
 
-## BUG PATCH (introduces the bug, NOT a fix)
+## BUG PATCH
 ```diff
-{patch_text[:1500]}
+{patch_text[:1000]}
 ```
+
+{self._BEHAVIORAL_RULES}
 
 ## YOUR TASK
-Generate AT LEAST TWO COMPLETE, COMPILING Rust test functions in one module:
+Write TWO `#[test]` functions:
+1. **Primary regression**: Call `{bug_pattern.affected_function}` with an input that hits the buggy path.
+   Assert the CORRECT (original) behavior — this assertion will FAIL on buggy code.
+2. **Edge-case / boundary**: Test another input or boundary that also exposes the bug.
 
-1. **Imports correctly**: Use `use super::*;` and import actual types from the module
-2. **Calls REAL functions**: Use the function signatures above - only call functions that exist
-3. **Triggers the bug**: Pass inputs that exercise the buggy code path
-4. **Detects the bug**: Include assertions that FAIL with the buggy code but PASS with the original correct code
-5. **Two tests minimum**: one primary F2P regression + one edge-case F2P test
-6. **Do NOT expose exact buggy line numbers** — test expected behavior/symptoms only
-
-## CRITICAL RULES
-- The bug is INTRODUCED by the patch, so assertions should check the OPPOSITE of what the buggy code does
-- ONLY call functions listed above - do not invent function names
-- Use actual parameter types from the signatures
-- Handle async functions with `.await` if needed
-- Make sure the test COMPILES - use real types and imports
-- The test should FAIL when the bug patch is applied and PASS on the original code
+For comparison flips (`==`↔`!=`, `>`↔`<`): assert the condition is true/false with a concrete value.
+For logic swaps (`&&`↔`||`): construct inputs where the bug produces a different boolean outcome.
+For off-by-one: use boundary values (N, N-1, N+1).
 
 ## OUTPUT FORMAT
-Provide TWO or more `#[test]` functions in a single ```rust code block (no mod wrapper).
-
-Example:
-```rust
-#[test]
-fn test_regression_primary() {{ /* F2P */ }}
-
-#[test]
-fn test_regression_edge_case() {{ /* F2P edge case */ }}
-```
+Return ONLY a ```rust code block with 2 `#[test]` functions (no mod wrapper).
 """
-        return prompt
 
     # ------------------------------------------------------------------
     # LLM interaction
     # ------------------------------------------------------------------
 
+    def _is_source_grep_test(self, test_code: str) -> bool:
+        """Return True if the test code uses the forbidden source-grep pattern.
+
+        Source-grep tests read source files as text and assert on string presence.
+        They are fundamentally weak: any model that reads the bug patch knows what
+        string to add back, so they don't measure true understanding.
+        """
+        forbidden = [
+            "read_to_string",
+            "include_str!",
+            "std::fs",
+            ".contains(",       # string contains on file text
+            "normalize(&src)",
+            "read_source()",
+        ]
+        return any(f in test_code for f in forbidden)
+
     def _call_llm_for_test(self, prompt: str, max_retries: int = 3) -> Optional[str]:
-        """Call LLM and extract test code from response."""
+        """Call LLM and extract test code from response.
+
+        Rejects source-grep patterns on every attempt.
+        """
         for attempt in range(max_retries):
             try:
+                # Slightly raise temperature on retries to get different output
+                temperature = 0.1 + (attempt * 0.1)
                 response = completion(
                     model=f"openai/{self.model}",
                     messages=[{"role": "user", "content": prompt}],
-                    temperature=0.1 + (attempt * 0.05),
+                    temperature=temperature,
                     max_tokens=4000,
                     api_key=self.api_key,
                     base_url=self.api_base,
@@ -470,13 +807,22 @@ fn test_regression_edge_case() {{ /* F2P edge case */ }}
 
                 content = response.choices[0].message.content
                 test_code = self._extract_test_from_response(content)
-                names = self._extract_test_names(test_code) if test_code else []
-                if test_code and len(names) >= 2:
+                if not test_code:
+                    print(f"  Attempt {attempt + 1}: could not extract code block")
+                    continue
+
+                if self._is_source_grep_test(test_code):
+                    print(f"  Attempt {attempt + 1}: source-grep test detected, retrying")
+                    continue
+
+                names = self._extract_test_names(test_code)
+                if len(names) >= 2:
                     return test_code
-                if test_code and "#[test]" in test_code and attempt == max_retries - 1:
+                if names and attempt == max_retries - 1:
+                    # Accept single test on last attempt rather than returning nothing
                     return test_code
 
-                print(f"  Test extraction attempt {attempt + 1}: no valid test found")
+                print(f"  Attempt {attempt + 1}: only {len(names)} test(s) found, retrying")
 
             except Exception as e:
                 print(f"  LLM call attempt {attempt + 1} failed: {e}")

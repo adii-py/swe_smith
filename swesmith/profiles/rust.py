@@ -133,7 +133,10 @@ class RustProfile(RepoProfile):
 
     def log_parser(self, log: str):
         test_status_map = {}
-        for line in log.splitlines():
+        for raw in log.splitlines():
+            line = raw.strip()
+            if not line.startswith("test "):
+                continue
             line = line.removeprefix("test ")
             if "... ok" in line:
                 test_name = line.rsplit(" ... ", 1)[0].strip()

@@ -67,35 +67,84 @@ def matches_instance_filter(instance_id: str, instance_ids: list[str] | None) ->
     return False
 
 
+def _apply_patch_in_container(
+    instance_id: str,
+    container: Container,
+    logger: Logger,
+    patch_path: str,
+    *,
+    reverse: bool = False,
+    label: str = "patch",
+) -> None:
+    """Apply a patch file inside the container."""
+    apply_succeeded = False
+    last_output = ""
+    for git_apply_cmd in GIT_APPLY_CMDS:
+        cmd = f"{git_apply_cmd} {patch_path}"
+        if reverse:
+            cmd = f"{cmd} --reverse"
+        val = container.exec_run(cmd, workdir=DOCKER_WORKDIR, user=DOCKER_USER)
+        last_output = val.output.decode(UTF8)
+        if val.exit_code == 0:
+            apply_succeeded = True
+            logger.info(f"{APPLY_PATCH_PASS} ({label}):\n{last_output}")
+            break
+        logger.info(
+            f"Failed to apply {label} with {cmd}.\n"
+            f"Error Message: {last_output}\nTrying again..."
+        )
+    if not apply_succeeded:
+        apply_failed_msg = f"{APPLY_PATCH_FAIL} ({label}):\n{last_output}"
+        logger.info(apply_failed_msg)
+        raise EvaluationError(instance_id, apply_failed_msg, logger)
+
+
 def _apply_patch(
     instance_id: str, container: Container, logger: Logger, is_gold: bool = False
 ):
+    """Apply the main prediction/bug patch to a container's codebase."""
+    _apply_patch_in_container(
+        instance_id,
+        container,
+        logger,
+        DOCKER_PATCH,
+        reverse=is_gold,
+        label="bug patch",
+    )
+
+
+def _git_tip_message(container: Container) -> str:
+    val = container.exec_run(
+        "git log -1 --pretty=%s",
+        workdir=DOCKER_WORKDIR,
+        user=DOCKER_USER,
+    )
+    if val.exit_code != 0:
+        return ""
+    return val.output.decode(UTF8).strip()
+
+
+def _checkout_eval_buggy_state(container: Container, logger: Logger) -> bool:
     """
-    Apply a patch to a container's codebase
+    Put the repo on the buggy snapshot for evaluation.
+
+    Legacy gather branches: bug commit + "Remove F2P Tests" -> use HEAD~1.
+    New gather / single-commit branches: stay on HEAD (bug, or bug+tests).
     """
-    apply_succeeded = False
-    for git_apply_cmd in GIT_APPLY_CMDS:
-        # Because gold patches = bug patches, so fix = revert
-        git_apply_cmd = (
-            f"{git_apply_cmd} {DOCKER_PATCH}"
-            if not is_gold
-            else f"{git_apply_cmd} --reverse {DOCKER_PATCH}"
-        )
+    tip_msg = _git_tip_message(container)
+    if tip_msg == "Remove F2P Tests":
         val = container.exec_run(
-            git_apply_cmd, workdir=DOCKER_WORKDIR, user=DOCKER_USER
+            "git checkout HEAD~1",
+            workdir=DOCKER_WORKDIR,
+            user=DOCKER_USER,
         )
-        if val.exit_code == 0:
-            apply_succeeded = True
-            logger.info(f"{APPLY_PATCH_PASS}:\n{val.output.decode(UTF8)}")
-            break
-        logger.info(
-            f"Failed to apply patch to container with {git_apply_cmd}.\n"
-            + f"Error Message: {val.output.decode(UTF8)}\nTrying again..."
-        )
-    if not apply_succeeded:
-        apply_failed_msg = f"{APPLY_PATCH_FAIL}:\n{val.output.decode(UTF8)}"
-        logger.info(apply_failed_msg)
-        raise EvaluationError(instance_id, apply_failed_msg, logger)
+        if val.exit_code != 0:
+            logger.info(f"CHECKOUT TO BUG STAGE FAILED: {val.output.decode(UTF8)}")
+            return False
+        logger.info("Checked out HEAD~1 (legacy branch: bug + tests restored)")
+    else:
+        logger.info(f"Using branch HEAD for buggy state (tip: {tip_msg or 'unknown'})")
+    return True
 
 
 def run_patch_in_container(
@@ -209,20 +258,26 @@ def run_patch_in_container(
             if val.exit_code != 0:
                 logger.info(f"CHECKOUT FAILED: {val.output.decode(UTF8)}")
                 return logger, False
-            if is_eval:
-                # NOTE: Key assumption we make is that each branch has two commits
-                # 1. Bug commit
-                # 2. F2P Test File(s) removal commit (on top of 1).
-                # The `HEAD~1` corresponds to reverting the branch to (1), which
-                # effectively brings the tests back into the codebase.
-                val = container.exec_run(
-                    "git checkout HEAD~1", workdir=DOCKER_WORKDIR, user=DOCKER_USER
+            if is_eval and not _checkout_eval_buggy_state(container, logger):
+                return logger, False
+
+        if is_eval:
+            test_patch = (instance.get("test_patch") or "").strip()
+            tip_msg = _git_tip_message(container)
+            if test_patch and tip_msg != "Test Patch":
+                logger.info("Applying test_patch from instance...")
+                test_patch_file = Path(log_dir / "test_patch.diff")
+                test_patch_file.write_text(
+                    test_patch if test_patch.endswith("\n") else test_patch + "\n"
                 )
-                if val.exit_code != 0:
-                    logger.info(
-                        f"CHECKOUT TO BUG STAGE FAILED: {val.output.decode(UTF8)}"
-                    )
-                    return logger, False
+                copy_to_container(container, test_patch_file, Path("/tmp/test_patch.diff"))
+                _apply_patch_in_container(
+                    instance_id,
+                    container,
+                    logger,
+                    "/tmp/test_patch.diff",
+                    label="test patch",
+                )
 
         # If provided, copy patch to container and apply it to codebase
         if patch is not None and len(patch) >= 1:
@@ -243,8 +298,10 @@ def run_patch_in_container(
             copy_to_container(container, patch_file, Path(DOCKER_PATCH))
             _apply_patch(instance_id, container, logger, is_gold)
 
-            if is_eval:
-                # For evaluation, removes any changes to test related files.
+            if is_eval and not (instance.get("test_patch") or "").strip():
+                # For evaluation, removes any changes to test related files from the
+                # agent prediction. Skip when test_patch is managed separately
+                # (PR-mirror pilot tests in common_utils).
                 f2p_files, p2p_files = rp.get_test_files(instance)
                 test_files = " ".join(f2p_files + p2p_files)
                 if test_files:

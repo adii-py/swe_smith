@@ -647,6 +647,42 @@ End response with <END> token.
 
 load_dotenv()
 
+_NEEDLE_RE = re.compile(
+    r'normalize\(r#?"((?:\\.|[^"\\])*)"#?\)',
+)
+
+
+def build_fix_pattern_hints(instance: dict) -> str:
+    """Derive fix-direction hints from F2P test needles (for issue-gen prompt only)."""
+    test_patch = instance.get("test_patch") or ""
+    if not test_patch:
+        return ""
+
+    needles = [m.group(1).replace("\\n", "\n") for m in _NEEDLE_RE.finditer(test_patch)]
+    if not needles:
+        return ""
+
+    absent = "test_bug_absent" in test_patch or "bug_absent" in test_patch
+    lines = ["<fix_pattern_hints>"]
+    if absent:
+        lines.append(
+            "Validation expects the **buggy** tree to stop containing the patterns below "
+            "(they were wrongly introduced). The fix removes or reverts this logic — "
+            "do **not** describe the issue as needing more of this coupling."
+        )
+        for i, needle in enumerate(needles[:6], 1):
+            lines.append(f"{i}. Must NOT remain in code: `{needle[:120]}`")
+    else:
+        lines.append(
+            "Validation expects these **patterns to be present** after the fix "
+            "(they are missing or broken in the buggy tree). Frame the issue as a "
+            "**regression** — this logic must work again."
+        )
+        for i, needle in enumerate(needles[:6], 1):
+            lines.append(f"{i}. Required pattern: `{needle[:120]}`")
+    lines.append("</fix_pattern_hints>")
+    return "\n".join(lines)
+
 
 def maybe_shorten(text_str: str, max_tokens: int, model: str) -> str:
     """Shorten text if it exceeds the max_tokens limit.
@@ -972,7 +1008,7 @@ class IssueGen:
             return template.render(**candidate, **config.get("parameters", {}))
 
         metadata = {}
-        if output_file_exists:
+        if output_file_exists and not self.redo_existing:
             metadata = json.loads(output_file.read_text())
 
         if "messages" not in metadata:
@@ -995,6 +1031,7 @@ class IssueGen:
             prompt_vars = instance_curr | {
                 "test_output": self.get_test_output(instance_curr),
                 "test_funcs": test_funcs,
+                "fix_pattern_hints": build_fix_pattern_hints(instance_curr),
             }
             if self.use_ast_context:
                 patch_text = instance_curr.get(KEY_PATCH, "")
@@ -1036,7 +1073,13 @@ class IssueGen:
         if self.portkey_model and self.portkey_model.config.litellm_model_name_override:
             model_for_cost = self.portkey_model.config.litellm_model_name_override
 
-        cost = completion_cost(response, model=model_for_cost)
+        try:
+            cost = completion_cost(response, model=model_for_cost)
+        except Exception as e:
+            logger.warning(
+                f"Could not compute completion cost for model={model_for_cost}: {e}"
+            )
+            cost = 0.0
 
         metadata["cost"] = (0 if "cost" not in metadata else metadata["cost"]) + cost
 

@@ -136,9 +136,10 @@ def run_validation(instance: dict, phase: str = "full") -> dict:
                 rp.timeout,
                 patch=test_patch_only if test_patch_only else None,
             )
-            close_logger(logger)
             if timed_out:
-                logger.info(f"Timed out (clean/test-only) for {instance_id}.")
+                if logger is not None:
+                    logger.info(f"Timed out (clean/test-only) for {instance_id}.")
+                close_logger(logger)
                 report_path.parent.mkdir(parents=True, exist_ok=True)
                 with open(report_path, "w") as f:
                     f.write(
@@ -150,6 +151,7 @@ def run_validation(instance: dict, phase: str = "full") -> dict:
                 if (valid_folder / ref_inst_id).exists():
                     shutil.rmtree(valid_folder / ref_inst_id)
                 return {"status": "timeout"}
+            close_logger(logger)
 
             inst_dir.mkdir(parents=True, exist_ok=True)
             ref_test_output = valid_folder / ref_inst_id / LOG_TEST_OUTPUT
@@ -216,7 +218,8 @@ def run_validation(instance: dict, phase: str = "full") -> dict:
     val_pregold_path = val_buggy_path
     val_postgold_path = val_clean_path
     if not val_pregold_path.exists():
-        logger.info(f"Pre-gold for {instance_id} failed to run. Exiting early.")
+        if logger is not None:
+            logger.info(f"Pre-gold for {instance_id} failed to run. Exiting early.")
         with open(report_path, "w") as f:
             f.write(
                 json.dumps(
@@ -228,7 +231,8 @@ def run_validation(instance: dict, phase: str = "full") -> dict:
         return {"status": "fail"}
 
     # Get report from test output
-    logger.info(f"Grading answer for {instance_id}...")
+    if logger is not None:
+        logger.info(f"Grading answer for {instance_id}...")
     report = get_valid_report(
         val_pregold_path=val_pregold_path,
         val_postgold_path=val_postgold_path,
@@ -236,7 +240,10 @@ def run_validation(instance: dict, phase: str = "full") -> dict:
     )
     report["patch_diagnostics"] = patch_diag
     report["docker_image"] = rp.image_name
-    logger.info(f"Report: {json.dumps(report)}")
+    if logger is not None:
+        logger.info(f"Report: {json.dumps(report)}")
+    else:
+        print(f"Report for {instance_id}: {len(report.get(FAIL_TO_PASS, []))} F2P")
 
     # Write report to report.json
     with open(report_path, "w") as f:
