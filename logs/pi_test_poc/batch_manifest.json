@@ -1,0 +1,3441 @@
+{
+  "prepared_at": "2026-08-29T20:26:33.786794+00:00",
+  "input": "logs/bug_gen/xynehq__xyne.e1c2e69e/pr_mirror/scale_150/pr_mirror_dataset.json",
+  "exclude_vpro": true,
+  "vpro_reserved_prs": 6,
+  "min_quality_score": 60,
+  "rejected_count": 53,
+  "weak_retry_count": 3,
+  "connection_retry_count": 4,
+  "ready_count": 60,
+  "skipped_count": 149,
+  "ready": [
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_542__prompts",
+      "pr": 542,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_542/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_542",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 4,
+        "implementation_lines": 83,
+        "files": [
+          {
+            "path": "server/ai/prompts.ts",
+            "lines": 16
+          },
+          {
+            "path": "server/ai/provider/index.ts",
+            "lines": 18
+          },
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 47
+          },
+          {
+            "path": "server/api/search.ts",
+            "lines": 2
+          }
+        ]
+      },
+      "queue_tier": -1,
+      "quality_score": 50,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "api_layer",
+        "prior_agent_reject"
+      ],
+      "connection_retry": true,
+      "weak_retry": false,
+      "author_failures": 1
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_911__prompts",
+      "pr": 911,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_911/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_911",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 89,
+        "files": [
+          {
+            "path": "server/ai/prompts.ts",
+            "lines": 43
+          },
+          {
+            "path": "server/lib/chunkPdfWithGemini.ts",
+            "lines": 46
+          }
+        ]
+      },
+      "queue_tier": -1,
+      "quality_score": 35,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "prior_agent_reject"
+      ],
+      "connection_retry": true,
+      "weak_retry": false,
+      "author_failures": 1
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1118__index",
+      "pr": 1118,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_1118/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_1118",
+      "needs_pi_tests": true,
+      "difficulty": "hard",
+      "diff_stats": {
+        "implementation_files": 5,
+        "implementation_lines": 132,
+        "files": [
+          {
+            "path": "server/integrations/dataSource/index.ts",
+            "lines": 24
+          },
+          {
+            "path": "server/integrations/google/worker-utils.ts",
+            "lines": 12
+          },
+          {
+            "path": "server/integrations/microsoft/attachment-utils.ts",
+            "lines": 11
+          },
+          {
+            "path": "server/lib/chunkByOCR.ts",
+            "lines": 82
+          },
+          {
+            "path": "server/lib/chunkPdfWithGemini.ts",
+            "lines": 3
+          }
+        ]
+      },
+      "queue_tier": -1,
+      "quality_score": 35,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "prior_agent_reject"
+      ],
+      "connection_retry": true,
+      "weak_retry": false,
+      "author_failures": 1
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1147__fix-calendar-mail-permissions",
+      "pr": 1147,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_1147/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_1147",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 27,
+        "files": [
+          {
+            "path": "server/scripts/fix-calendar-mail-permissions.ts",
+            "lines": 27
+          }
+        ]
+      },
+      "queue_tier": -1,
+      "quality_score": 0,
+      "quality_tags": [
+        "script",
+        "sweet_spot_lines",
+        "prior_agent_reject"
+      ],
+      "connection_retry": true,
+      "weak_retry": false,
+      "author_failures": 1
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_623__prompts",
+      "pr": 623,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_623/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_623",
+      "needs_pi_tests": true,
+      "difficulty": "hard",
+      "diff_stats": {
+        "implementation_files": 4,
+        "implementation_lines": 122,
+        "files": [
+          {
+            "path": "server/ai/prompts.ts",
+            "lines": 46
+          },
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 28
+          },
+          {
+            "path": "server/api/chat/tools.ts",
+            "lines": 36
+          },
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 12
+          }
+        ]
+      },
+      "queue_tier": 0,
+      "quality_score": 100,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": true,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1045__admin",
+      "pr": 1045,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_1045/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_1045",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 10,
+        "implementation_lines": 48,
+        "files": [
+          {
+            "path": "server/api/admin.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/api/auth.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 4
+          },
+          {
+            "path": "server/api/knowledgeBase.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/api/oauth.ts",
+            "lines": 10
+          },
+          {
+            "path": "server/api/tuning.ts",
+            "lines": 4
+          },
+          {
+            "path": "server/api/workflow.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/db/user.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/server.ts",
+            "lines": 18
+          },
+          {
+            "path": "server/utils/parseAttachment.ts",
+            "lines": 2
+          }
+        ]
+      },
+      "queue_tier": 0,
+      "quality_score": 100,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": true,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1175__config",
+      "pr": 1175,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_1175/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_1175",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 396,
+        "files": [
+          {
+            "path": "server/config.ts",
+            "lines": 4
+          },
+          {
+            "path": "server/queue/index.ts",
+            "lines": 392
+          }
+        ]
+      },
+      "queue_tier": 0,
+      "quality_score": 65,
+      "quality_tags": [
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": true,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_194__chat",
+      "pr": 194,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_194/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_194",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 30,
+        "files": [
+          {
+            "path": "server/api/chat.ts",
+            "lines": 4
+          },
+          {
+            "path": "server/utils.ts",
+            "lines": 26
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 100,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_479__chat",
+      "pr": 479,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_479/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_479",
+      "needs_pi_tests": true,
+      "difficulty": "hard",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 107,
+        "files": [
+          {
+            "path": "server/api/chat.ts",
+            "lines": 104
+          },
+          {
+            "path": "server/config.ts",
+            "lines": 1
+          },
+          {
+            "path": "server/integrations/google/sync.ts",
+            "lines": 2
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 100,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_490__chat",
+      "pr": 490,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_490/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_490",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 94,
+        "files": [
+          {
+            "path": "server/api/chat.ts",
+            "lines": 85
+          },
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 3
+          },
+          {
+            "path": "server/search/vespaClient.ts",
+            "lines": 6
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 100,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_550__chat",
+      "pr": 550,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_550/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_550",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 55,
+        "files": [
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 34
+          },
+          {
+            "path": "server/search/mappers.ts",
+            "lines": 21
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 100,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1015__agents",
+      "pr": 1015,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_1015/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_1015",
+      "needs_pi_tests": true,
+      "difficulty": "hard",
+      "diff_stats": {
+        "implementation_files": 4,
+        "implementation_lines": 270,
+        "files": [
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 133
+          },
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 129
+          },
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 3
+          },
+          {
+            "path": "server/search/vespaService.ts",
+            "lines": 5
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 100,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1021__agents",
+      "pr": 1021,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_1021/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_1021",
+      "needs_pi_tests": true,
+      "difficulty": "hard",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 150,
+        "files": [
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 25
+          },
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 46
+          },
+          {
+            "path": "server/api/chat/utils.ts",
+            "lines": 79
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 100,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1090__chat",
+      "pr": 1090,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_1090/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_1090",
+      "needs_pi_tests": true,
+      "difficulty": "hard",
+      "diff_stats": {
+        "implementation_files": 4,
+        "implementation_lines": 259,
+        "files": [
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 161
+          },
+          {
+            "path": "server/api/chat/utils.ts",
+            "lines": 63
+          },
+          {
+            "path": "server/search/utils.ts",
+            "lines": 10
+          },
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 25
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 100,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1191__workflow",
+      "pr": 1191,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_1191/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_1191",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 86,
+        "files": [
+          {
+            "path": "server/api/workflow.ts",
+            "lines": 82
+          },
+          {
+            "path": "server/db/workflow.ts",
+            "lines": 4
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 100,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_59__vespa",
+      "pr": 59,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_59/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_59",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 6,
+        "implementation_lines": 71,
+        "files": [
+          {
+            "path": "server/eval/trec_eval.py",
+            "lines": 2
+          },
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 19
+          },
+          {
+            "path": "server/vespa/deploy.sh",
+            "lines": 26
+          },
+          {
+            "path": "server/vespa/schemas/file.sd",
+            "lines": 15
+          },
+          {
+            "path": "server/vespa/services.xml",
+            "lines": 5
+          },
+          {
+            "path": "server/vespa/validation-overrides.xml",
+            "lines": 4
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_64__index",
+      "pr": 64,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_64/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_64",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 43,
+        "files": [
+          {
+            "path": "server/integrations/google/index.ts",
+            "lines": 15
+          },
+          {
+            "path": "server/integrations/google/utils.ts",
+            "lines": 21
+          },
+          {
+            "path": "server/search/types.ts",
+            "lines": 7
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_71__index",
+      "pr": 71,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_71/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_71",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 61,
+        "files": [
+          {
+            "path": "server/errors/index.ts",
+            "lines": 4
+          },
+          {
+            "path": "server/integrations/google/gmail/index.ts",
+            "lines": 27
+          },
+          {
+            "path": "server/integrations/google/index.ts",
+            "lines": 30
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_124__config",
+      "pr": 124,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_124/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_124",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 5,
+        "implementation_lines": 88,
+        "files": [
+          {
+            "path": "deployment/docker-compose.prod.yml",
+            "lines": 59
+          },
+          {
+            "path": "server/.env.development",
+            "lines": 2
+          },
+          {
+            "path": "server/config.ts",
+            "lines": 6
+          },
+          {
+            "path": "server/logger/index.ts",
+            "lines": 16
+          },
+          {
+            "path": "server/server.ts",
+            "lines": 5
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_140__bedrock",
+      "pr": 140,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_140/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_140",
+      "needs_pi_tests": true,
+      "difficulty": "hard",
+      "diff_stats": {
+        "implementation_files": 4,
+        "implementation_lines": 224,
+        "files": [
+          {
+            "path": "server/ai/provider/bedrock.ts",
+            "lines": 5
+          },
+          {
+            "path": "server/integrations/google/gmail/index.ts",
+            "lines": 45
+          },
+          {
+            "path": "server/integrations/google/index.ts",
+            "lines": 129
+          },
+          {
+            "path": "server/utils.ts",
+            "lines": 45
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_142__index",
+      "pr": 142,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_142/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_142",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 90,
+        "files": [
+          {
+            "path": "server/integrations/google/index.ts",
+            "lines": 87
+          },
+          {
+            "path": "server/utils.ts",
+            "lines": 3
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_200__sync",
+      "pr": 200,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_200/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_200",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 32,
+        "files": [
+          {
+            "path": "server/integrations/google/sync.ts",
+            "lines": 18
+          },
+          {
+            "path": "server/search/vespaClient.ts",
+            "lines": 7
+          },
+          {
+            "path": "server/server.ts",
+            "lines": 7
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_484__gmail-worker",
+      "pr": 484,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_484/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_484",
+      "needs_pi_tests": true,
+      "difficulty": "hard",
+      "diff_stats": {
+        "implementation_files": 7,
+        "implementation_lines": 192,
+        "files": [
+          {
+            "path": "server/integrations/google/gmail-worker.ts",
+            "lines": 54
+          },
+          {
+            "path": "server/integrations/google/gmail/index.ts",
+            "lines": 41
+          },
+          {
+            "path": "server/integrations/google/sync.ts",
+            "lines": 19
+          },
+          {
+            "path": "server/search/types.ts",
+            "lines": 1
+          },
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 10
+          },
+          {
+            "path": "server/search/vespaClient.ts",
+            "lines": 63
+          },
+          {
+            "path": "server/vespa/schemas/mail.sd",
+            "lines": 4
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_560__config",
+      "pr": 560,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_560/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_560",
+      "needs_pi_tests": true,
+      "difficulty": "hard",
+      "diff_stats": {
+        "implementation_files": 6,
+        "implementation_lines": 162,
+        "files": [
+          {
+            "path": "server/integrations/google/config.ts",
+            "lines": 5
+          },
+          {
+            "path": "server/integrations/google/gmail-worker.ts",
+            "lines": 33
+          },
+          {
+            "path": "server/integrations/google/gmail/index.ts",
+            "lines": 54
+          },
+          {
+            "path": "server/integrations/google/sync.ts",
+            "lines": 23
+          },
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 15
+          },
+          {
+            "path": "server/search/vespaClient.ts",
+            "lines": 32
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_638__config",
+      "pr": 638,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_638/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_638",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 294,
+        "files": [
+          {
+            "path": "server/integrations/slack/config.ts",
+            "lines": 55
+          },
+          {
+            "path": "server/integrations/slack/index.ts",
+            "lines": 239
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_643__agents",
+      "pr": 643,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_643/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_643",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 95,
+        "files": [
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 95
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_661__client",
+      "pr": 661,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_661/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_661",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 36,
+        "files": [
+          {
+            "path": "server/integrations/slack/client.ts",
+            "lines": 9
+          },
+          {
+            "path": "server/integrations/slack/config.ts",
+            "lines": 13
+          },
+          {
+            "path": "server/integrations/slack/formatters.ts",
+            "lines": 14
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_684__worker-utils",
+      "pr": 684,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_684/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_684",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 198,
+        "files": [
+          {
+            "path": "server/integrations/google/worker-utils.ts",
+            "lines": 197
+          },
+          {
+            "path": "server/pdfChunks.ts",
+            "lines": 1
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_721__proxy",
+      "pr": 721,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_721/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_721",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 80,
+        "files": [
+          {
+            "path": "server/api/proxy.ts",
+            "lines": 80
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_767__utils",
+      "pr": 767,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_767/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_767",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 52,
+        "files": [
+          {
+            "path": "server/api/chat/utils.ts",
+            "lines": 52
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_772__chat",
+      "pr": 772,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_772/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_772",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 87,
+        "files": [
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 87
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1157__agents",
+      "pr": 1157,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_1157/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_1157",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 156,
+        "files": [
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 156
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 85,
+      "quality_tags": [
+        "sweet_spot_lines",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_114__workspace",
+      "pr": 114,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_114/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_114",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 24,
+        "files": [
+          {
+            "path": "server/db/workspace.ts",
+            "lines": 18
+          },
+          {
+            "path": "server/integrations/google/index.ts",
+            "lines": 6
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 80,
+      "quality_tags": [
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_279__chat",
+      "pr": 279,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_279/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_279",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 19,
+        "files": [
+          {
+            "path": "server/api/chat.ts",
+            "lines": 14
+          },
+          {
+            "path": "server/shared/types.ts",
+            "lines": 5
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 80,
+      "quality_tags": [
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_355__admin",
+      "pr": 355,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_355/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_355",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 22,
+        "files": [
+          {
+            "path": "server/api/admin.ts",
+            "lines": 7
+          },
+          {
+            "path": "server/api/oauth.ts",
+            "lines": 10
+          },
+          {
+            "path": "server/db/oauthProvider.ts",
+            "lines": 5
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 80,
+      "quality_tags": [
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_400__chat",
+      "pr": 400,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_400/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_400",
+      "needs_pi_tests": true,
+      "difficulty": "medium",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 466,
+        "files": [
+          {
+            "path": "server/api/chat.ts",
+            "lines": 449
+          },
+          {
+            "path": "server/db/chatTrace.ts",
+            "lines": 17
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 80,
+      "quality_tags": [
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_413__index",
+      "pr": 413,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_413/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_413",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 22,
+        "files": [
+          {
+            "path": "server/ai/provider/index.ts",
+            "lines": 14
+          },
+          {
+            "path": "server/api/chat.ts",
+            "lines": 4
+          },
+          {
+            "path": "server/package.json",
+            "lines": 4
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 80,
+      "quality_tags": [
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_471__index",
+      "pr": 471,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_471/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_471",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 15,
+        "files": [
+          {
+            "path": "server/ai/provider/index.ts",
+            "lines": 12
+          },
+          {
+            "path": "server/api/chat.ts",
+            "lines": 3
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 80,
+      "quality_tags": [
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_603__agent",
+      "pr": 603,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_603/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_603",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 16,
+        "files": [
+          {
+            "path": "server/api/agent.ts",
+            "lines": 10
+          },
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 6
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 80,
+      "quality_tags": [
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_781__index",
+      "pr": 781,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_781/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_781",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 17,
+        "files": [
+          {
+            "path": "server/ai/provider/index.ts",
+            "lines": 12
+          },
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 5
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 80,
+      "quality_tags": [
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_807__agents",
+      "pr": 807,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_807/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_807",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 4,
+        "implementation_lines": 24,
+        "files": [
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 10
+          },
+          {
+            "path": "server/api/chat/jaf-provider.ts",
+            "lines": 6
+          },
+          {
+            "path": "server/api/chat/jaf-xynemodel-provider.ts",
+            "lines": 6
+          },
+          {
+            "path": "server/package.json",
+            "lines": 2
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 80,
+      "quality_tags": [
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1082__agents",
+      "pr": 1082,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_1082/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_1082",
+      "needs_pi_tests": true,
+      "difficulty": "hard",
+      "diff_stats": {
+        "implementation_files": 4,
+        "implementation_lines": 354,
+        "files": [
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 161
+          },
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 112
+          },
+          {
+            "path": "server/api/chat/utils.ts",
+            "lines": 31
+          },
+          {
+            "path": "server/lib/duckdb.ts",
+            "lines": 50
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 80,
+      "quality_tags": [
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1212__agents",
+      "pr": 1212,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_1212/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_1212",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 23,
+        "files": [
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 3
+          },
+          {
+            "path": "server/api/search.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/db/knowledgeBase.ts",
+            "lines": 18
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 80,
+      "quality_tags": [
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1214__agents",
+      "pr": 1214,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_1214/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_1214",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 23,
+        "files": [
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 3
+          },
+          {
+            "path": "server/api/search.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/db/knowledgeBase.ts",
+            "lines": 18
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 80,
+      "quality_tags": [
+        "multi_file",
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_100__index",
+      "pr": 100,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_100/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_100",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 116,
+        "files": [
+          {
+            "path": "server/integrations/google/index.ts",
+            "lines": 116
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 70,
+      "quality_tags": [
+        "sweet_spot_lines"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_125__bedrock",
+      "pr": 125,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_125/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_125",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 30,
+        "files": [
+          {
+            "path": "server/ai/provider/bedrock.ts",
+            "lines": 30
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 70,
+      "quality_tags": [
+        "sweet_spot_lines"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_199__sync",
+      "pr": 199,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_199/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_199",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 127,
+        "files": [
+          {
+            "path": "server/integrations/google/sync.ts",
+            "lines": 127
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 70,
+      "quality_tags": [
+        "sweet_spot_lines"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_222__index",
+      "pr": 222,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_222/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_222",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 37,
+        "files": [
+          {
+            "path": "server/ai/provider/index.ts",
+            "lines": 37
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 70,
+      "quality_tags": [
+        "sweet_spot_lines"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_363__gmail-worker",
+      "pr": 363,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_363/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_363",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 61,
+        "files": [
+          {
+            "path": "server/integrations/google/gmail-worker.ts",
+            "lines": 61
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 70,
+      "quality_tags": [
+        "sweet_spot_lines"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_454__vespa",
+      "pr": 454,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_454/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_454",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 98,
+        "files": [
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 98
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 70,
+      "quality_tags": [
+        "sweet_spot_lines"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_502__bedrock",
+      "pr": 502,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_502/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_502",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 64,
+        "files": [
+          {
+            "path": "server/ai/provider/bedrock.ts",
+            "lines": 64
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 70,
+      "quality_tags": [
+        "sweet_spot_lines"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_577__index",
+      "pr": 577,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_577/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_577",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 116,
+        "files": [
+          {
+            "path": "server/integrations/google/index.ts",
+            "lines": 116
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 70,
+      "quality_tags": [
+        "sweet_spot_lines"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_581__vespa",
+      "pr": 581,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_581/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_581",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 33,
+        "files": [
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 33
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 70,
+      "quality_tags": [
+        "sweet_spot_lines"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_602__server",
+      "pr": 602,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_602/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_602",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 38,
+        "files": [
+          {
+            "path": "server/server.ts",
+            "lines": 38
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 70,
+      "quality_tags": [
+        "sweet_spot_lines"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_637__server",
+      "pr": 637,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_637/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_637",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 90,
+        "files": [
+          {
+            "path": "server/server.ts",
+            "lines": 90
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 70,
+      "quality_tags": [
+        "sweet_spot_lines"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_667__client",
+      "pr": 667,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_667/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_667",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 312,
+        "files": [
+          {
+            "path": "server/integrations/slack/client.ts",
+            "lines": 312
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 70,
+      "quality_tags": [
+        "sweet_spot_lines"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_203__types",
+      "pr": 203,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_203/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_203",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 23,
+        "files": [
+          {
+            "path": "server/search/types.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 15
+          },
+          {
+            "path": "server/search/vespaClient.ts",
+            "lines": 6
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 65,
+      "quality_tags": [
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_213__chat",
+      "pr": 213,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_213/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_213",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 16,
+        "files": [
+          {
+            "path": "server/api/chat.ts",
+            "lines": 16
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 65,
+      "quality_tags": [
+        "api_layer"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_273__index",
+      "pr": 273,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_273/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_273",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 19,
+        "files": [
+          {
+            "path": "server/ai/provider/index.ts",
+            "lines": 9
+          },
+          {
+            "path": "server/ai/provider/openai.ts",
+            "lines": 1
+          },
+          {
+            "path": "server/config.ts",
+            "lines": 9
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 65,
+      "quality_tags": [
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_333__mappers",
+      "pr": 333,
+      "candidate": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/candidates/pr_333/candidate.json",
+      "run_dir": "/Users/aditya.singh.001/Desktop/swe_smith/logs/pi_test_poc/runs/pr_333",
+      "needs_pi_tests": true,
+      "difficulty": "easy",
+      "diff_stats": {
+        "implementation_files": 4,
+        "implementation_lines": 19,
+        "files": [
+          {
+            "path": "server/ai/mappers.ts",
+            "lines": 14
+          },
+          {
+            "path": "server/ai/provider/index.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/ai/types.ts",
+            "lines": 1
+          },
+          {
+            "path": "server/config.ts",
+            "lines": 2
+          }
+        ]
+      },
+      "queue_tier": 2,
+      "quality_score": 65,
+      "quality_tags": [
+        "multi_file"
+      ],
+      "connection_retry": false,
+      "weak_retry": false,
+      "author_failures": 0
+    }
+  ],
+  "skipped": [
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1362__index",
+      "reason": "pi_already_done",
+      "pr": 1362
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1360__agents",
+      "reason": "pi_rejected",
+      "pr": 1360,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1359__agents",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 6,
+        "files": [
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 4
+          },
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1358__agents",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 6,
+        "files": [
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 4
+          },
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1341__chunkByDocling",
+      "reason": "pi_already_done",
+      "pr": 1341
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1340__agentic",
+      "reason": "pi_rejected",
+      "pr": 1340,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1338__agentic",
+      "reason": "pi_already_done",
+      "pr": 1338
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1330__config",
+      "reason": "pi_rejected",
+      "pr": 1330,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1328__client",
+      "reason": "pi_rejected",
+      "pr": 1328,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1326__index",
+      "reason": "pi_already_done",
+      "pr": 1326
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1324__jaf-generic-provider",
+      "reason": "low_quality_score",
+      "pr": 1324,
+      "quality_score": 40,
+      "quality_tags": [
+        "tiny_change",
+        "api_layer"
+      ],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 11,
+        "files": [
+          {
+            "path": "server/api/chat/jaf-generic-provider.ts",
+            "lines": 11
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1313__knowledgeBaseFlow.test",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 0,
+        "implementation_lines": 0,
+        "files": []
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1308__fetchModels",
+      "reason": "pi_already_done",
+      "pr": 1308
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1302__document-memory",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 7,
+        "files": [
+          {
+            "path": "server/api/chat/document-memory.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/api/chat/message-agents.ts",
+            "lines": 3
+          },
+          {
+            "path": "server/api/chat/utils.ts",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1295__agent",
+      "reason": "pi_rejected",
+      "pr": 1295,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1292__chunks",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 3,
+        "files": [
+          {
+            "path": "server/chunks.ts",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1287__fetchModels",
+      "reason": "pi_already_done",
+      "pr": 1287
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1281__turn-lifecycle",
+      "reason": "pi_already_done",
+      "pr": 1281
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1268__index",
+      "reason": "pi_already_done",
+      "pr": 1268
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1267__prompts",
+      "reason": "pi_already_done",
+      "pr": 1267
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1261__prompts",
+      "reason": "pi_already_done",
+      "pr": 1261
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1255__pdfProcessor",
+      "reason": "pi_already_done",
+      "pr": 1255
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1249__vertex_ai",
+      "reason": "low_quality_score",
+      "pr": 1249,
+      "quality_score": 40,
+      "quality_tags": [
+        "tiny_change",
+        "multi_file"
+      ],
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 14,
+        "files": [
+          {
+            "path": "server/ai/provider/vertex_ai.ts",
+            "lines": 12
+          },
+          {
+            "path": "server/package.json",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1246__connector",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 1,
+        "files": [
+          {
+            "path": "server/db/connector.ts",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1245__sheetChunk",
+      "reason": "pi_already_done",
+      "pr": 1245
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1242__context",
+      "reason": "pi_rejected",
+      "pr": 1242,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1241__mappers",
+      "reason": "pi_rejected",
+      "pr": 1241,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1211__knowledgeBase",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 2,
+        "files": [
+          {
+            "path": "server/api/knowledgeBase.ts",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1207__knowledgeBase",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 2,
+        "files": [
+          {
+            "path": "server/api/knowledgeBase.ts",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1208__workflows",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 1,
+        "files": [
+          {
+            "path": "server/db/schema/workflows.ts",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1203__types",
+      "reason": "pi_already_done",
+      "pr": 1203
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1184__sync",
+      "reason": "pi_already_done",
+      "pr": 1184
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1199__index",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 2,
+        "files": [
+          {
+            "path": "server/health/index.ts",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1185__metricStream",
+      "reason": "pi_rejected",
+      "pr": 1185,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1165__context",
+      "reason": "pi_already_done",
+      "pr": 1165
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1170__index",
+      "reason": "pi_rejected",
+      "pr": 1170,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1160__prompts",
+      "reason": "pi_rejected",
+      "pr": 1160,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1149__prompts",
+      "reason": "pi_rejected",
+      "pr": 1149,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1148__agentPrompts",
+      "reason": "pi_rejected",
+      "pr": 1148,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1139__types",
+      "reason": "pi_already_done",
+      "pr": 1139
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1138__chunkByOCR",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 5,
+        "files": [
+          {
+            "path": "server/lib/chunkByOCR.ts",
+            "lines": 5
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1115__prompts",
+      "reason": "pi_rejected",
+      "pr": 1115,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1124__knowledgeBase",
+      "reason": "pi_rejected",
+      "pr": 1124,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1120__knowledgeBase",
+      "reason": "pi_already_done",
+      "pr": 1120
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1063__channelIngest",
+      "reason": "pi_rejected",
+      "pr": 1063,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1002__mappers",
+      "reason": "pi_already_done",
+      "pr": 1002
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1049__files",
+      "reason": "pi_already_done",
+      "pr": 1049
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1041__context",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 2,
+        "files": [
+          {
+            "path": "server/ai/context.ts",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1044__index",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 4,
+        "files": [
+          {
+            "path": "server/integrations/ribbie/index.ts",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1040__chunkByOCR",
+      "reason": "pi_rejected",
+      "pr": 1040,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1036__knowledgeBase",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 0,
+        "implementation_lines": 0,
+        "files": []
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1038__knowledgeBase",
+      "reason": "pi_rejected",
+      "pr": 1038,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1029__mappers",
+      "reason": "pi_already_done",
+      "pr": 1029
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1026__context",
+      "reason": "pi_already_done",
+      "pr": 1026
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1024__knowledgeBase",
+      "reason": "pi_rejected",
+      "pr": 1024,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1011__connector",
+      "reason": "pi_rejected",
+      "pr": 1011,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_979__workflow",
+      "reason": "pi_rejected",
+      "pr": 979,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_956__context",
+      "reason": "pi_already_done",
+      "pr": 956
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_973__workflowAgentUtils",
+      "reason": "low_quality_score",
+      "pr": 973,
+      "quality_score": 55,
+      "quality_tags": [
+        "tiny_change",
+        "multi_file",
+        "api_layer"
+      ],
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 14,
+        "files": [
+          {
+            "path": "server/api/agent/workflowAgentUtils.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/api/workflow.ts",
+            "lines": 12
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_966__chunkPdfWithGemini",
+      "reason": "pi_rejected",
+      "pr": 966,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_965__search",
+      "reason": "pi_rejected",
+      "pr": 965,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_962__chunkPdfWithGemini",
+      "reason": "pi_rejected",
+      "pr": 962,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_958__search",
+      "reason": "pi_already_done",
+      "pr": 958
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_913__knowledgeBase",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 8,
+        "files": [
+          {
+            "path": "server/db/schema/knowledgeBase.ts",
+            "lines": 8
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_907__knowledgeBase",
+      "reason": "low_quality_score",
+      "pr": 907,
+      "quality_score": 40,
+      "quality_tags": [
+        "tiny_change",
+        "api_layer"
+      ],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 13,
+        "files": [
+          {
+            "path": "server/api/knowledgeBase.ts",
+            "lines": 13
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_882__knowledgeBase",
+      "reason": "low_quality_score",
+      "pr": 882,
+      "quality_score": 40,
+      "quality_tags": [
+        "tiny_change",
+        "api_layer"
+      ],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 13,
+        "files": [
+          {
+            "path": "server/api/knowledgeBase.ts",
+            "lines": 13
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_900__agentPrompts",
+      "reason": "pi_already_done",
+      "pr": 900
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_898__agentPrompts",
+      "reason": "pi_already_done",
+      "pr": 898
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_883__types",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 4,
+        "files": [
+          {
+            "path": "server/types.ts",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_798__types",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 4,
+        "files": [
+          {
+            "path": "server/types.ts",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_879__sync",
+      "reason": "pi_rejected",
+      "pr": 879,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_858__search",
+      "reason": "pi_already_done",
+      "pr": 858
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_861__fileProcessor",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 4,
+        "files": [
+          {
+            "path": "server/services/fileProcessor.ts",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_857__server",
+      "reason": "pi_rejected",
+      "pr": 857,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_854__fileProcessor",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 4,
+        "files": [
+          {
+            "path": "server/services/fileProcessor.ts",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_851__files",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 4,
+        "files": [
+          {
+            "path": "server/api/files.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/api/knowledgeBase.ts",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_849__files",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 4,
+        "files": [
+          {
+            "path": "server/api/files.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/api/knowledgeBase.ts",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_825__evaluateSearchQualityLLM",
+      "reason": "pi_rejected",
+      "pr": 825,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_826__prompts",
+      "reason": "pi_rejected",
+      "pr": 826,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_835__pdfChunks",
+      "reason": "pi_already_done",
+      "pr": 835
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_819__pdfChunks",
+      "reason": "pi_rejected",
+      "pr": 819,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_820__vespaClient",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 2,
+        "files": [
+          {
+            "path": "server/search/vespaClient.ts",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1361__agents",
+      "reason": "pi_rejected",
+      "pr": 1361,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1291__fetchModels",
+      "reason": "pi_rejected",
+      "pr": 1291,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1283__agent-schemas",
+      "reason": "pi_rejected",
+      "pr": 1283,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_949__context",
+      "reason": "pi_already_done",
+      "pr": 949
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_947__context",
+      "reason": "pi_already_done",
+      "pr": 947
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_943__agentPrompts",
+      "reason": "pi_rejected",
+      "pr": 943,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_940__agentPrompts",
+      "reason": "pi_already_done",
+      "pr": 940
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_863__workflow",
+      "reason": "pi_rejected",
+      "pr": 863,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_805__vespa",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 4,
+        "files": [
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_802__vertex_ai",
+      "reason": "low_quality_score",
+      "pr": 802,
+      "quality_score": 55,
+      "quality_tags": [
+        "tiny_change",
+        "multi_file",
+        "api_layer"
+      ],
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 10,
+        "files": [
+          {
+            "path": "server/ai/provider/vertex_ai.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 6
+          },
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_766__workspaces",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 3,
+        "implementation_lines": 6,
+        "files": [
+          {
+            "path": "server/db/schema/workspaces.ts",
+            "lines": 3
+          },
+          {
+            "path": "server/db/seed.ts",
+            "lines": 1
+          },
+          {
+            "path": "server/db/workspace.ts",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_791__vespa",
+      "reason": "low_quality_score",
+      "pr": 791,
+      "quality_score": 50,
+      "quality_tags": [],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 19,
+        "files": [
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 19
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_790__prompts",
+      "reason": "pi_rejected",
+      "pr": 790,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_789__vespa",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 4,
+        "files": [
+          {
+            "path": "server/search/vespa.ts",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_780__prompts",
+      "reason": "pi_already_done",
+      "pr": 780
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_763__prompts",
+      "reason": "pi_already_done",
+      "pr": 763
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_746__types",
+      "reason": "low_quality_score",
+      "pr": 746,
+      "quality_score": 30,
+      "quality_tags": [
+        "config_types_only",
+        "sweet_spot_lines"
+      ],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 36,
+        "files": [
+          {
+            "path": "server/types.ts",
+            "lines": 36
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_738__eval",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 8,
+        "files": [
+          {
+            "path": "server/ai/eval.ts",
+            "lines": 8
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_693__context",
+      "reason": "pi_rejected",
+      "pr": 693,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_677__docxChunks",
+      "reason": "low_quality_score",
+      "pr": 677,
+      "quality_score": 50,
+      "quality_tags": [
+        "large_change",
+        "multi_file"
+      ],
+      "diff_stats": {
+        "implementation_files": 7,
+        "implementation_lines": 523,
+        "files": [
+          {
+            "path": "server/docxChunks.ts",
+            "lines": 61
+          },
+          {
+            "path": "server/integrations/dataSource/config.ts",
+            "lines": 4
+          },
+          {
+            "path": "server/integrations/dataSource/index.ts",
+            "lines": 138
+          },
+          {
+            "path": "server/integrations/google/worker-utils.ts",
+            "lines": 165
+          },
+          {
+            "path": "server/lib/describeImageWithllm.ts",
+            "lines": 25
+          },
+          {
+            "path": "server/pdfChunks.ts",
+            "lines": 69
+          },
+          {
+            "path": "server/pptChunks.ts",
+            "lines": 61
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_668__dataSource",
+      "reason": "pi_already_done",
+      "pr": 668
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_664__index",
+      "reason": "pi_already_done",
+      "pr": 664
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_662__index",
+      "reason": "pi_rejected",
+      "pr": 662,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_649__agentPrompts",
+      "reason": "pi_already_done",
+      "pr": 649
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_621__agentPrompts",
+      "reason": "pi_already_done",
+      "pr": 621
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_611__agents",
+      "reason": "pi_rejected",
+      "pr": 611,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_579__agents",
+      "reason": "below_easy_threshold",
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 8,
+        "files": [
+          {
+            "path": "server/api/chat/agents.ts",
+            "lines": 4
+          },
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_557__gmail-worker",
+      "reason": "low_quality_score",
+      "pr": 557,
+      "quality_score": 40,
+      "quality_tags": [
+        "tiny_change",
+        "multi_file"
+      ],
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 13,
+        "files": [
+          {
+            "path": "server/integrations/google/gmail-worker.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/integrations/google/index.ts",
+            "lines": 11
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_555__agentPrompts",
+      "reason": "pi_rejected",
+      "pr": 555,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_538__index",
+      "reason": "pi_rejected",
+      "pr": 538,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_518__agent",
+      "reason": "pi_rejected",
+      "pr": 518,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_495__eval",
+      "reason": "pi_already_done",
+      "pr": 495
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_489__eval",
+      "reason": "pi_rejected",
+      "pr": 489,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_470__index",
+      "reason": "pi_rejected",
+      "pr": 470,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_267__bedrock",
+      "reason": "pi_rejected",
+      "pr": 267,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_425__index",
+      "reason": "low_quality_score",
+      "pr": 425,
+      "quality_score": 50,
+      "quality_tags": [],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 15,
+        "files": [
+          {
+            "path": "server/ai/provider/index.ts",
+            "lines": 15
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_450__chat",
+      "reason": "pi_already_done",
+      "pr": 450
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_448__chat",
+      "reason": "pi_rejected",
+      "pr": 448,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_408__eval",
+      "reason": "pi_rejected",
+      "pr": 408,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_437__eval",
+      "reason": "low_quality_score",
+      "pr": 437,
+      "quality_score": 35,
+      "quality_tags": [
+        "large_change"
+      ],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 645,
+        "files": [
+          {
+            "path": "server/ai/eval.ts",
+            "lines": 645
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_423__vespa",
+      "reason": "pi_already_done",
+      "pr": 423
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_414__index",
+      "reason": "low_quality_score",
+      "pr": 414,
+      "quality_score": 25,
+      "quality_tags": [
+        "tiny_change"
+      ],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 10,
+        "files": [
+          {
+            "path": "server/ai/provider/index.ts",
+            "lines": 10
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_370__index",
+      "reason": "pi_rejected",
+      "pr": 370,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_412__prompts",
+      "reason": "pi_rejected",
+      "pr": 412,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_406__index",
+      "reason": "pi_already_done",
+      "pr": 406
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_393__server",
+      "reason": "low_quality_score",
+      "pr": 393,
+      "quality_score": 25,
+      "quality_tags": [
+        "tiny_change"
+      ],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 13,
+        "files": [
+          {
+            "path": "server/server.ts",
+            "lines": 13
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_369__index",
+      "reason": "pi_rejected",
+      "pr": 369,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_367__admin",
+      "reason": "pi_already_done",
+      "pr": 367
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_366__config",
+      "reason": "pi_rejected",
+      "pr": 366,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_364__gmail-worker",
+      "reason": "pi_already_done",
+      "pr": 364
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_359__admin",
+      "reason": "pi_rejected",
+      "pr": 359,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_354__mappers",
+      "reason": "pi_rejected",
+      "pr": 354,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_352__admin",
+      "reason": "pi_rejected",
+      "pr": 352,
+      "reject_reason": "pi_agent_rejected_no_seam"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_350__connector",
+      "reason": "pi_already_done",
+      "pr": 350
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_349__config",
+      "reason": "pi_already_done",
+      "pr": 349
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_336__admin",
+      "reason": "pi_already_done",
+      "pr": 336
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_318__gmail-worker",
+      "reason": "pi_already_done",
+      "pr": 318
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_312__index",
+      "reason": "pi_already_done",
+      "pr": 312
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_136__index",
+      "reason": "pi_already_done",
+      "pr": 136
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_311__gmail-worker",
+      "reason": "pi_already_done",
+      "pr": 311
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_280__context",
+      "reason": "low_quality_score",
+      "pr": 280,
+      "quality_score": 50,
+      "quality_tags": [],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 24,
+        "files": [
+          {
+            "path": "server/ai/context.ts",
+            "lines": 24
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_234__sync",
+      "reason": "pi_rejected",
+      "pr": 234,
+      "reject_reason": "recorded_no_f2p"
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_206__vespaClient",
+      "reason": "low_quality_score",
+      "pr": 206,
+      "quality_score": 25,
+      "quality_tags": [
+        "tiny_change"
+      ],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 10,
+        "files": [
+          {
+            "path": "server/search/vespaClient.ts",
+            "lines": 10
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_95__index",
+      "reason": "low_quality_score",
+      "pr": 95,
+      "quality_score": 50,
+      "quality_tags": [],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 20,
+        "files": [
+          {
+            "path": "server/integrations/google/index.ts",
+            "lines": 20
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_78__config",
+      "reason": "low_quality_score",
+      "pr": 78,
+      "quality_score": 50,
+      "quality_tags": [
+        "large_change",
+        "multi_file"
+      ],
+      "diff_stats": {
+        "implementation_files": 6,
+        "implementation_lines": 595,
+        "files": [
+          {
+            "path": "server/integrations/google/config.ts",
+            "lines": 2
+          },
+          {
+            "path": "server/integrations/google/index.ts",
+            "lines": 306
+          },
+          {
+            "path": "server/integrations/google/sync.ts",
+            "lines": 210
+          },
+          {
+            "path": "server/integrations/google/utils.ts",
+            "lines": 66
+          },
+          {
+            "path": "server/search/types.ts",
+            "lines": 8
+          },
+          {
+            "path": "server/vespa/schemas/file.sd",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_58__index",
+      "reason": "low_quality_score",
+      "pr": 58,
+      "quality_score": 50,
+      "quality_tags": [],
+      "diff_stats": {
+        "implementation_files": 1,
+        "implementation_lines": 22,
+        "files": [
+          {
+            "path": "server/logger/index.ts",
+            "lines": 22
+          }
+        ]
+      }
+    },
+    {
+      "instance_id": "xynehq__xyne.e1c2e69e.pr_1162__chat",
+      "reason": "low_quality_score",
+      "pr": 1162,
+      "quality_score": 55,
+      "quality_tags": [
+        "tiny_change",
+        "multi_file",
+        "api_layer"
+      ],
+      "diff_stats": {
+        "implementation_files": 2,
+        "implementation_lines": 13,
+        "files": [
+          {
+            "path": "server/api/chat/chat.ts",
+            "lines": 12
+          },
+          {
+            "path": "server/search/utils.ts",
+            "lines": 1
+          }
+        ]
+      }
+    }
+  ]
+}
